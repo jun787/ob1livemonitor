@@ -10,7 +10,6 @@
 :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:#172126;background:#f6f7f8;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0}main{max-width:900px;padding:22px 16px 42px;margin:auto}h1{font-size:25px;letter-spacing:-.03em;margin:0 0 8px}p{font-size:15px;line-height:1.6;margin:0 0 16px;color:#526067}.notice{font-size:14px}.data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px 0 12px}.data>div{background:#fff;border:1px solid #dce2e5;border-radius:14px;padding:17px 13px}.label{font-size:14px;font-weight:600;color:#53616a}.temp{font-variant-numeric:tabular-nums;font-size:42px;font-weight:650;letter-spacing:-.055em;line-height:1.3;overflow-wrap:anywhere}.unit{font-size:16px;font-weight:400;color:#53616a;margin-left:4px}.buttons{display:flex;gap:8px}.buttons button{flex:1;font-size:16px;font-weight:600;padding:15px 10px;border-radius:10px;border:1px solid #1a5554;background:#216866;color:white;font-family:inherit}.buttons button+button{background:white;border:1px solid #cad2d5;color:#172126}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #43a6a0;outline-offset:3px}.status{margin:16px 0 9px;font-weight:600;font-size:15px;line-height:1.5;min-height:24px;overflow-wrap:anywhere}.info{font-size:14px;color:#53616a;font-variant-numeric:tabular-nums;line-height:1.6}.diagnostic{border-top:1px solid #dce2e5;padding-top:16px;margin-top:24px}summary{cursor:pointer;font-weight:600;font-size:15px}label{font-size:14px;display:block;margin:15px 0 6px}input{width:100%;font-size:16px;padding:12px;border:1px solid #c6cfd3;border-radius:8px;background:white;color:#172126}pre{font-size:13px;background:#162329;color:#e4f4ef;padding:12px;border-radius:8px;min-height:116px;max-height:250px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}a{color:#216866;text-underline-offset:3px}.small{font-size:13px;margin-top:15px}.ror-card{grid-column:1/-1;border-color:#bdcfe9!important;background:#eff6ff!important;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ror-value{color:#2563eb;font-size:clamp(50px,12vw,74px);line-height:1;font-weight:750;letter-spacing:-.065em;font-variant-numeric:tabular-nums;white-space:nowrap}.ror-value .unit{font-size:17px;letter-spacing:0}.chart-card{margin:16px 0;padding:12px 8px 9px;background:#fff;border:1px solid #dce2e5;border-radius:12px}.chart-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;flex-wrap:wrap}.chart-top h2{font-size:17px;margin:0}.chart-time{font-size:15px;font-variant-numeric:tabular-nums;color:#394956;font-weight:600}.chart-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 8px 4px}.chart-controls label{font-size:14px;margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.chart-controls input{width:70px;padding:6px 8px;font-size:16px}.sub-button{padding:8px 11px;border-radius:8px;border:1px solid #c6cfd3;background:white;color:#172126;font:inherit;font-size:14px}.legend{display:flex;gap:14px;justify-content:center;align-items:center;color:#394956;font-size:13px;margin:12px 0 0;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:5px}.swatch{display:inline-block;width:16px;height:3px;border-radius:2px}.curve-canvas{width:100%;height:clamp(245px,52vw,430px);display:block}.chart-note{padding:1px 8px 4px;color:#526067;line-height:1.5;font-size:13px;margin:0}.ror-window-status{color:#465e7d;font-size:13px;font-variant-numeric:tabular-nums;margin-top:4px}.bt-reading{color:#f97316}.et-reading{color:#64748b}
 @media(min-width:700px){.data{grid-template-columns:1fr 1fr 1.4fr}.ror-card{grid-column:auto;display:block}.ror-value{margin-top:6px;font-size:52px}.temp{font-size:42px}}.warning{color:#995016}.success{color:#216866}
-.wake-panel{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;border:1px solid #dce2e5;border-radius:10px;background:white;padding:9px 12px;margin:12px 0}.wake-panel label{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}.wake-panel input{width:18px;height:18px;accent-color:#216866;padding:0;margin:0}.wake-status{font-size:13px;color:#526067;flex:1 1 150px}.wake-status.success{color:#216866}.wake-status.warning{color:#995016}
 </style>
 </head>
 <body>
@@ -23,11 +22,6 @@
 <div class="ror-card"><div><div class="label">BT RoR</div><div class="ror-window-status" id="ror-status">等待溫度資料</div></div><div class="ror-value"><span id="live-ror">--</span><span class="unit">°C/分</span></div></div>
 </section>
 <div class="buttons"><button id="connect">連接烘豆機</button><button id="disconnect" disabled>中斷連線</button></div>
-<div class="wake-panel" aria-label="螢幕常亮">
-<label><input id="wake-enabled" type="checkbox" checked>保持螢幕常亮</label>
-<span id="wake-status" class="wake-status" role="status" aria-live="polite">正在申請…</span>
-<button id="wake-retry" type="button" class="sub-button">重新申請</button>
-</div>
 <div class="status" id="status" role="status" aria-live="polite">尚未連線</div>
 <div class="info" id="info">有效溫度封包：0　收到資料：0<br>最後更新：—</div>
 <section class="chart-card" aria-label="即時烘焙曲線">
@@ -408,90 +402,65 @@ if(!navigator.bluetooth?.requestDevice)status('未偵測到 Web Bluetooth，請�
 <script>
 (function () {
   'use strict';
-  const enabled = document.getElementById('wake-enabled');
-  const status = document.getElementById('wake-status');
-  const retry = document.getElementById('wake-retry');
-  let lock = null;
-  let pending = null;
-  let generation = 0;
+  if (!window.isSecureContext || typeof navigator.wakeLock?.request !== 'function') return;
+
   let active = true;
-  const available = () => window.isSecureContext && typeof navigator.wakeLock?.request === 'function';
-  const desired = () => active && enabled.checked && document.visibilityState === 'visible';
-  function show(message, tone = '') {
-    status.textContent = message;
-    status.className = 'wake-status' + (tone ? ' ' + tone : '');
-    retry.disabled = !enabled.checked || !available() || !!pending || !!(lock && !lock.released);
+  let lock = null;
+  let pending = false;
+  let retryTimer;
+  let delay = 1000;
+  const visible = () => active && document.visibilityState === 'visible';
+
+  function retry() {
+    if (!visible()) return;
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(request, delay);
+    delay = Math.min(delay * 2, 30000);
   }
-  function idleStatus() {
-    if (!enabled.checked) show('常亮已關閉');
-    else if (!window.isSecureContext) show('需要安全連線（HTTPS）', 'warning');
-    else if (!available()) show('此瀏覽器不支援螢幕常亮', 'warning');
-    else if (!desired()) show('頁面不在前景，已暫停');
-    else show('尚未取得鎖定，可重新申請', 'warning');
+
+  async function request() {
+    if (!visible() || pending || (lock && !lock.released)) return;
+    clearTimeout(retryTimer);
+    pending = true;
+    try {
+      const result = await navigator.wakeLock.request('screen');
+      if (!visible()) {
+        if (!result.released) await result.release();
+        return;
+      }
+      if (result.released) return;
+      lock = result;
+      delay = 1000;
+      result.addEventListener('release', () => {
+        if (lock !== result) return;
+        lock = null;
+        retry();
+      }, { once: true });
+    } catch (error) {
+      console.debug('Screen wake lock unavailable', error);
+    } finally {
+      pending = false;
+      if (!lock || lock.released) retry();
+    }
   }
-  function release() {
-    generation++;
+
+  function syncVisibility() {
+    if (visible()) return request();
+    clearTimeout(retryTimer);
+    delay = 1000;
     const old = lock;
     lock = null;
     if (old && !old.released) old.release().catch(() => {});
-    idleStatus();
   }
-  function request() {
-    if (!desired() || !available()) { idleStatus(); return; }
-    if (lock && !lock.released) {
-      show('螢幕常亮已啟用', 'success');
-      return;
-    }
-    if (pending) return;
-    const token = generation;
-    show('正在申請常亮…');
-    retry.disabled = true;
-    pending = (async () => {
-      try {
-        const result = await navigator.wakeLock.request('screen');
-        if (token !== generation || !desired()) {
-          if (!result.released) await result.release();
-          return;
-        }
-        if (result.released) {
-          show('系統未維持常亮，可重新申請', 'warning');
-          return;
-        }
-        lock = result;
-        result.addEventListener('release', () => {
-          if (lock !== result) return;
-          lock = null;
-          if (desired()) show('系統已解除常亮，可重新申請', 'warning');
-          else idleStatus();
-        });
-        show('螢幕常亮已啟用', 'success');
-      } catch (error) {
-        if (token === generation && desired()) show('系統拒絕常亮，可重新申請', 'warning');
-      }
-    })();
-    const task = pending;
-    task.finally(() => {
-      if (pending !== task) return;
-      pending = null;
-      if (token !== generation) {
-        if (desired()) request();
-        else idleStatus();
-      } else {
-        retry.disabled = !enabled.checked || !available() || !!(lock && !lock.released);
-      }
-    });
+
+  document.addEventListener('visibilitychange', syncVisibility);
+  window.addEventListener('pagehide', () => { active = false; syncVisibility(); });
+  window.addEventListener('pageshow', () => { active = true; syncVisibility(); });
+  window.addEventListener('focus', request);
+  // Some mobile browsers only grant the lock during a user gesture.
+  for (const event of ['touchend', 'click', 'keydown']) {
+    document.addEventListener(event, request, { capture: true, passive: true });
   }
-  enabled.addEventListener('change', () => {
-    if (enabled.checked) request();
-    else release();
-  });
-  retry.addEventListener('click', request);
-  document.addEventListener('visibilitychange', () => {
-    if (desired()) request();
-    else release();
-  });
-  window.addEventListener('pagehide', () => { active = false; release(); });
-  window.addEventListener('pageshow', () => { active = true; if (desired()) request(); });
   request();
 })();
 
