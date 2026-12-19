@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OB-1 Pro 即時溫度測試 — v3 獨立版</title>
+<meta name="version" content="v3-standalone">
+<meta name="description" content="在本機瀏覽器測試 OB-1 Pro 藍牙唯讀溫度接收">
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:#172126;background:#f6f7f8;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}main{max-width:900px;padding:22px 16px 42px;margin:auto}h1{font-size:25px;letter-spacing:-.03em;margin:0 0 8px}p{font-size:15px;line-height:1.6;margin:0 0 16px;color:#526067}.notice{font-size:14px}.data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px 0 12px}.data>div{background:#fff;border:1px solid #dce2e5;border-radius:14px;padding:17px 13px}.label{font-size:14px;font-weight:600;color:#53616a}.temp{font-variant-numeric:tabular-nums;font-size:42px;font-weight:650;letter-spacing:-.055em;line-height:1.3;overflow-wrap:anywhere}.unit{font-size:16px;font-weight:400;color:#53616a;margin-left:4px}.buttons{display:flex;gap:8px}.buttons button{flex:1;font-size:16px;font-weight:600;padding:15px 10px;border-radius:10px;border:1px solid #1a5554;background:#216866;color:white;font-family:inherit}.buttons button+button{background:white;border:1px solid #cad2d5;color:#172126}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #43a6a0;outline-offset:3px}.status{margin:16px 0 9px;font-weight:600;font-size:15px;line-height:1.5;min-height:24px;overflow-wrap:anywhere}.info{font-size:14px;color:#53616a;font-variant-numeric:tabular-nums;line-height:1.6}.diagnostic{border-top:1px solid #dce2e5;padding-top:16px;margin-top:24px}summary{cursor:pointer;font-weight:600;font-size:15px}label{font-size:14px;display:block;margin:15px 0 6px}input{width:100%;font-size:16px;padding:12px;border:1px solid #c6cfd3;border-radius:8px;background:white;color:#172126}pre{font-size:13px;background:#162329;color:#e4f4ef;padding:12px;border-radius:8px;min-height:116px;max-height:250px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}a{color:#216866;text-underline-offset:3px}.small{font-size:13px;margin-top:15px}.ror-card{grid-column:1/-1;border-color:#bdcfe9!important;background:#eff6ff!important;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ror-value{color:#2563eb;font-size:clamp(50px,12vw,74px);line-height:1;font-weight:750;letter-spacing:-.065em;font-variant-numeric:tabular-nums;white-space:nowrap}.ror-value .unit{font-size:17px;letter-spacing:0}.chart-card{margin:16px 0;padding:12px 8px 9px;background:#fff;border:1px solid #dce2e5;border-radius:12px}.chart-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;flex-wrap:wrap}.chart-top h2{font-size:17px;margin:0}.chart-time{font-size:15px;font-variant-numeric:tabular-nums;color:#394956;font-weight:600}.chart-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 8px 4px}.chart-controls label{font-size:14px;margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.chart-controls input{width:70px;padding:6px 8px;font-size:16px}.sub-button{padding:8px 11px;border-radius:8px;border:1px solid #c6cfd3;background:white;color:#172126;font:inherit;font-size:14px}.legend{display:flex;gap:14px;justify-content:center;align-items:center;color:#394956;font-size:13px;margin:12px 0 0;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:5px}.swatch{display:inline-block;width:16px;height:3px;border-radius:2px}.curve-canvas{width:100%;height:clamp(245px,52vw,430px);display:block}.chart-note{padding:1px 8px 4px;color:#526067;line-height:1.5;font-size:13px;margin:0}.ror-window-status{color:#465e7d;font-size:13px;font-variant-numeric:tabular-nums;margin-top:4px}.bt-reading{color:#f97316}.et-reading{color:#64748b}
+@media(min-width:700px){.data{grid-template-columns:1fr 1fr 1.4fr}.ror-card{grid-column:auto;display:block}.ror-value{margin-top:6px;font-size:52px}.temp{font-size:42px}}.warning{color:#995016}.success{color:#216866}
+.wake-panel{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;border:1px solid #dce2e5;border-radius:10px;background:white;padding:9px 12px;margin:12px 0}.wake-panel label{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}.wake-panel input{width:18px;height:18px;accent-color:#216866;padding:0;margin:0}.wake-status{font-size:13px;color:#526067;flex:1 1 150px}.wake-status.success{color:#216866}.wake-status.warning{color:#995016}
+</style>
+</head>
+<body>
+<main>
+<h1>OB-1 Pro 即時溫度</h1>
+<p class="notice">唯讀連線測試。請將烘豆機保持在冷機、未加熱、未烘焙狀態，關閉其他已連線 App。</p>
+<section class="data" aria-label="即時溫度">
+<div><div class="label">BT 豆溫</div><div class="temp"><span id="bt" class="bt-reading">--</span><span class="unit">°C</span></div></div>
+<div><div class="label">ET 環境溫</div><div class="temp"><span id="et" class="et-reading">--</span><span class="unit">°C</span></div></div>
+<div class="ror-card"><div><div class="label">BT RoR</div><div class="ror-window-status" id="ror-status">等待溫度資料</div></div><div class="ror-value"><span id="live-ror">--</span><span class="unit">°C/分</span></div></div>
+</section>
+<div class="buttons"><button id="connect">連接烘豆機</button><button id="disconnect" disabled>中斷連線</button></div>
+<div class="wake-panel" aria-label="螢幕常亮">
+<label><input id="wake-enabled" type="checkbox" checked>保持螢幕常亮</label>
+<span id="wake-status" class="wake-status" role="status" aria-live="polite">正在申請…</span>
+<button id="wake-retry" type="button" class="sub-button">重新申請</button>
+</div>
+<div class="status" id="status" role="status" aria-live="polite">尚未連線</div>
+<div class="info" id="info">有效溫度封包：0　收到資料：0<br>最後更新：—</div>
+<section class="chart-card" aria-label="即時烘焙曲線">
+<div class="chart-top"><h2>即時烘焙曲線</h2><span class="chart-time" id="elapsed">00:00</span></div>
+<div class="legend"><span><i class="swatch" style="background:#f97316"></i>BT</span><span><i class="swatch" style="background:#94a3b8"></i>ET</span><span><i class="swatch" style="background:#3b82f6"></i>RoR</span></div>
+<canvas class="curve-canvas" id="live-chart" aria-label="即時 BT、ET、RoR 雙軸圖表"></canvas>
+<div class="chart-controls"><label>RoR 回歸視窗 <input id="ror-window" type="number" inputmode="numeric" min="2" max="300" step="1" value="30"> 秒</label><button type="button" id="reset-curve" class="sub-button">重置曲線</button></div>
+<p class="chart-note" id="chart-note">第一筆有效封包開始計時。重置僅清除本頁曲線，不影響烘豆機。</p>
+</section>
+<details class="diagnostic">
+<summary>連線診斷</summary>
+<label for="uuid">已知 BLE 服務 UUID（選填）</label>
+<input id="uuid" placeholder="可貼入完整 UUID，或 FFE0 等短 UUID" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="small">預設嘗試常見 BLE UART 服務候選（尚未證實適用本機）；如知道真實 UUID，請填入後重新連線。只使用 GATT 讀取與通知訂閱，不傳送烘焙機指令。</p>
+<pre id="log">等待連線。</pre>
+<button type="button" id="copy" style="padding:9px 12px;border-radius:8px;border:1px solid #c6cfd3;background:white;font:inherit;font-size:14px">複製診斷紀錄</button>
+</details>
+<p class="small">溫度解析依據：<a href="https://github.com/artisan-roaster-scope/artisan/blob/master/src/artisanlib/orbiter.py" target="_blank" rel="noopener">Artisan Orbiter 通訊實作</a>。圖表沿用 <a href="https://github.com/jun787/Roasting-Curve" target="_blank" rel="noopener">Roasting-Curve</a> 的 BT／ET 雙軸與 RoR 回歸邏輯。沒有有效封包時不顯示推測溫度。</p>
+</main>
+<script>
+// Independent decoder for the documented Orbiter wire format as observed in Artisan.
+// Source: https://github.com/artisan-roaster-scope/artisan/blob/master/src/artisanlib/orbiter.py
+(function(root) {
+  'use strict';
+  const FRAME_SIZE = 28;
+  class OrbiterDecoder {
+    constructor(onTemperature, onInit) {
+      this.pending = [];
+      this.onTemperature = onTemperature;
+      this.onInit = onInit || (() => {});
+      this.bad = 0;
+    }
+    feed(bytes) {
+      for (const byte of bytes) this.pending.push(byte);
+      while (this.pending.length >= 2) {
+        if (this.pending[0] !== 255 || this.pending[1] !== 255) {
+          this.pending.shift(); continue;
+        }
+        if (this.pending.length >= 3 && this.pending[2] !== 0 && this.pending[2] !== 1) {
+          this.pending.shift(); continue;
+        }
+        if (this.pending.length < FRAME_SIZE) return;
+        let check = 0;
+        for (let i = 2; i < 27; i++) check ^= this.pending[i];
+        if (check !== this.pending[27]) {
+          this.bad++;
+          this.pending.shift();
+          continue;
+        }
+        const msg = Uint8Array.from(this.pending.splice(0, FRAME_SIZE));
+        if (msg[2] === 1) { this.onInit(); continue; }
+        const v = new DataView(msg.buffer);
+        this.onTemperature({bt:v.getInt16(10,true), dt:v.getInt16(12,true), it:v.getInt16(14,true), et:v.getInt16(16,true)});
+      }
+    }
+  }
+  root.OrbiterDecoder = OrbiterDecoder;
+  if (typeof module !== 'undefined') module.exports = OrbiterDecoder;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Live adaptation of the user's jun787/Roasting-Curve chart and sliding OLS window.
+   Original: script.js (computeRoR, axis layout, colors, 10:1 mapping).
+   Live differences: no inferred TP or charge-event correction until events exist;
+   signed current RoR is shown; graph omits negative values as the offline renderer does.
+   Only real received temperature samples are timestamped, coalesced into one sample per second.
+*/
+(function(root){
+  'use strict';
+  const MAX_GAP=4;
+  const colors={bt:'#f97316',et:'#94a3b8',ror:'#3b82f6'};
+  const isTemp=n=>Number.isFinite(n)&&n!==-1;
+  const timeLabel=seconds=>{
+    const t=Math.max(0,Math.floor(seconds));
+    return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  };
+  // User's sliding least-squares formula, adapted to reject missing BT and acquisition gaps.
+  function computeRoR(samples, seconds) {
+    let start=0,sumT=0,sumBt=0,sumTT=0,sumTBt=0,n=0;
+    const result=new Array(samples.length).fill(null), spans=new Array(samples.length).fill(0);
+    for(let i=0;i<samples.length;i++){
+      const {t,bt}=samples[i];
+      if(!isTemp(bt)||!Number.isFinite(t)){
+        start=i+1;sumT=sumBt=sumTT=sumTBt=n=0;continue;
+      }
+      if(i>0 && (!isTemp(samples[i-1].bt)||t-samples[i-1].t>MAX_GAP||t<samples[i-1].t)){
+        start=i;sumT=sumBt=sumTT=sumTBt=n=0;
+      }
+      sumT+=t;sumBt+=bt;sumTT+=t*t;sumTBt+=t*bt;n++;
+      while(start<i && samples[start].t<t-seconds){
+        const old=samples[start++];
+        sumT-=old.t;sumBt-=old.bt;sumTT-=old.t*old.t;sumTBt-=old.t*old.bt;n--;
+      }
+      const span=t-samples[start].t;
+      spans[i]=span;
+      if(n<2||span<0.5)continue;
+      const denominator=sumTT-sumT*sumT/n;
+      if(denominator<=1e-9)continue;
+      const slope=(sumTBt-sumT*sumBt/n)/denominator*60;
+      if(Number.isFinite(slope))result[i]=slope;
+    }
+    return {values:result,spans};
+  }
+  class LiveHistory {
+    constructor(){this.reset();}
+    reset(){this.samples=[];this.first=null;}
+    add(nowMs,bt,et){
+      if(!Number.isFinite(nowMs)||(!isTemp(bt)&&!isTemp(et)))return;
+      if(this.first===null)this.first=nowMs;
+      const t=Math.max(0,(nowMs-this.first)/1000);
+      const sample={t,bt:isTemp(bt)?bt:null,et:isTemp(et)?et:null};
+      const last=this.samples[this.samples.length-1];
+      if(last&&t<last.t)return;
+      if(last&&Math.floor(last.t)===Math.floor(t))this.samples[this.samples.length-1]=sample;
+      else this.samples.push(sample);
+    }
+  }
+  const timeSteps=[15,30,45,60,90,120,150,180,210,240,300,360,420,480,540,600,720,900];
+  function niceTimeStep(total, ticks=8){return timeSteps.find(s=>s>=total/ticks)||Math.ceil(total/(60*ticks))*60;}
+  function scaleFor(samples,series) {
+    let maxTemp=250,maxRor=25;
+    for(const s of samples){if(isTemp(s.bt))maxTemp=Math.max(maxTemp,s.bt+10);if(isTemp(s.et))maxTemp=Math.max(maxTemp,s.et+10);}
+    for(const v of series){if(Number.isFinite(v)&&v>=0&&v<200)maxRor=Math.max(maxRor,v);}
+    // 10 °C left = 1 °C/min right, from the original plotting logic. Extend if needed to avoid clipped temperatures.
+    const rightMax=Math.max(30,Math.min(60,Math.ceil((maxRor+5)/5)*5),Math.ceil(maxTemp/50)*5);
+    const last=samples.length?samples[samples.length-1].t:0;
+    const duration=Math.max(120,Math.ceil((last+1)/60)*60);
+    return {rightMax,tempMax:rightMax*10,duration};
+  }
+  function drawChart(canvas,samples,series) {
+    const rect=canvas.getBoundingClientRect();
+    const width=Math.max(1,Math.round(rect.width)),height=Math.max(1,Math.round(rect.height));
+    if(width<60||height<60)return;
+    const dpr=Math.min(root.devicePixelRatio||1,3);
+    if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
+    const ctx=canvas.getContext('2d');if(!ctx)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,width,height);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+    const m={left:38,right:35,top:22,bottom:33};
+    const w=width-m.left-m.right,h=height-m.top-m.bottom;
+    const {rightMax,tempMax,duration}=scaleFor(samples,series);
+    const mapX=t=>m.left+t/duration*w, mapTempY=v=>m.top+h-(v/tempMax)*h,mapRorY=v=>mapTempY(v*10);
+    const line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+    ctx.font='11px system-ui,-apple-system,sans-serif';ctx.fillStyle='#526067';
+    ctx.textBaseline='middle';ctx.textAlign='right';
+    for(let v=0;v<=tempMax;v+=10){
+      const y=mapTempY(v);ctx.strokeStyle=v%50===0?'#dce2e5':'#edf0f2';ctx.lineWidth=0.7;ctx.setLineDash(v%50===0?[]:[2,3]);line(m.left,y,width-m.right,y);
+      if(v%50===0){ctx.fillStyle='#526067';ctx.fillText(String(v),m.left-5,y);ctx.textAlign='left';ctx.fillStyle='#2563eb';ctx.fillText(String(v/10),width-m.right+5,y);ctx.textAlign='right';}
+    }
+    ctx.setLineDash([]);ctx.strokeStyle='#dce2e5';ctx.fillStyle='#526067';ctx.textAlign='center';ctx.textBaseline='top';
+    const step=niceTimeStep(duration,width<430?4:8);
+    for(let t=0;t<=duration;t+=step){const x=mapX(t);line(x,m.top,x,height-m.bottom);ctx.fillText(timeLabel(t),x,height-m.bottom+7);}
+    ctx.strokeStyle='#8a99a2';ctx.lineWidth=1;line(m.left,m.top,m.left,height-m.bottom);line(m.left,height-m.bottom,width-m.right,height-m.bottom);
+    ctx.font='11px system-ui,-apple-system,sans-serif';ctx.textAlign='left';ctx.fillStyle='#526067';ctx.fillText('°C',m.left-26,1);
+    ctx.textAlign='right';ctx.fillStyle='#2563eb';ctx.fillText('°C/分',width-4,1);
+    ctx.save();ctx.beginPath();ctx.rect(m.left,m.top,w,h);ctx.clip();
+    function drawSeries(data,mapY,color){
+      ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.beginPath();let previous=null;
+      for(let i=0;i<data.length;i++){
+        const t=samples[i].t,v=data[i];
+        if(!Number.isFinite(v)){previous=null;continue;}
+        const x=mapX(t),y=mapY(v);
+        if(previous===null||t-previous>MAX_GAP)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        previous=t;
+      }
+      ctx.stroke();
+      // A single received point is visible even before a line can be drawn.
+      const i=data.length-1;if(i>=0&&Number.isFinite(data[i])){
+        ctx.fillStyle=color;ctx.beginPath();ctx.arc(mapX(samples[i].t),mapY(data[i]),2.5,0,Math.PI*2);ctx.fill();
+      }
+    }
+    drawSeries(samples.map(s=>s.bt),mapTempY,colors.bt);
+    drawSeries(samples.map(s=>s.et),mapTempY,colors.et);
+    drawSeries(series.map(v=>Number.isFinite(v)&&v>=0?v:null),mapRorY,colors.ror);
+    ctx.restore();
+  }
+  root.LiveCurve={LiveHistory,computeRoR,scaleFor,drawChart,timeLabel};
+  if(typeof module!=='undefined')module.exports=root.LiveCurve;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const candidateUUIDs = [
+  '0000ffe0-0000-1000-8000-00805f9b34fb',
+  '0000fff0-0000-1000-8000-00805f9b34fb',
+  '0000ff00-0000-1000-8000-00805f9b34fb',
+  '0000ffa0-0000-1000-8000-00805f9b34fb',
+  '0000ff10-0000-1000-8000-00805f9b34fb',
+  '0000ffe5-0000-1000-8000-00805f9b34fb',
+  '0000fff1-0000-1000-8000-00805f9b34fb',
+  '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+  '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+  '00001809-0000-1000-8000-00805f9b34fb',
+  '0000181c-0000-1000-8000-00805f9b34fb',
+  '0000181a-0000-1000-8000-00805f9b34fb'
+];
+let device, generation=0, connected=false, busy=false, notifyHandlers=[], readables=[], readTimer, freshnessTimer, received=0, valid=0, updated=0, connectedAt=0, decoderByChar = new Map(), trace=[];
+const liveHistory=new LiveCurve.LiveHistory();
+let rorWindow=30,curveTimer=null,curveFresh=false;
+try{const saved=Number(localStorage.getItem('roast.rorWindowSeconds'));if(Number.isInteger(saved)&&saved>=2&&saved<=300)rorWindow=saved;}catch{}
+$('ror-window').value=rorWindow;
+function scheduleCurve(){
+  if(curveTimer!==null)return;
+  curveTimer=setTimeout(()=>{curveTimer=null;renderCurve();},200);
+}
+function renderCurve(){
+  const samples=liveHistory.samples;
+  const {values,spans}=LiveCurve.computeRoR(samples,rorWindow);
+  const n=samples.length-1,v=values[n],span=spans[n]||0;
+  $('elapsed').textContent=LiveCurve.timeLabel(n>=0?samples[n].t:0);
+  $('live-ror').textContent=curveFresh&&Number.isFinite(v)?(Math.abs(v)<0.05?'0.0':v.toFixed(1)):'--';
+  if(!curveFresh)$('ror-status').textContent=n>=0?'資料未即時更新':'等待溫度資料';
+  else if(!Number.isFinite(v))$('ror-status').textContent='累積溫度樣本中';
+  else $('ror-status').textContent=span<rorWindow-1.5?'部分視窗 · '+span.toFixed(0)+'/'+rorWindow+' 秒':rorWindow+' 秒線性回歸';
+  LiveCurve.drawChart($('live-chart'),samples,values);
+}
+function resetCurve(){
+  liveHistory.reset();curveFresh=false;
+  renderCurve();
+}
+$('reset-curve').addEventListener('click',resetCurve);
+$('ror-window').addEventListener('change',()=>{
+  const v=Number($('ror-window').value);
+  if(Number.isInteger(v)&&v>=2&&v<=300){rorWindow=v;try{localStorage.setItem('roast.rorWindowSeconds',String(v));}catch{}}
+  $('ror-window').value=rorWindow;renderCurve();
+});
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>scheduleCurve()).observe($('live-chart'));
+window.addEventListener('resize',scheduleCurve);
+function log(text) {
+  const line=new Date().toLocaleTimeString('zh-TW',{hour12:false})+' '+text;
+  trace.push(line);
+  if(trace.length>150)trace.shift();
+  $('log').textContent=trace.join('\n');
+}
+function status(text,kind='') { $('status').textContent=text; $('status').className='status '+kind; }
+function render() {
+  $('connect').disabled=busy||connected;
+  $('disconnect').disabled=!connected&&!device;
+  $('uuid').disabled=busy||connected;
+  $('info').textContent='有效溫度封包：'+valid+'　收到資料：'+received+'\n最後更新：'+(updated?new Date(updated).toLocaleTimeString('zh-TW',{hour12:false}):'—');
+  $('info').style.whiteSpace='pre-line';
+}
+function clearReadings() { $('bt').textContent='--'; $('et').textContent='--'; curveFresh=false; $('live-ror').textContent='--'; $('ror-status').textContent=liveHistory.samples.length?'資料未即時更新':'等待溫度資料'; }
+function resetSession() { received=0;valid=0;updated=0;connectedAt=0;trace=[];decoderByChar.clear();resetCurve();clearReadings();render(); }
+function normalizeUUID(text) {
+  const s=text.trim().toLowerCase().replace(/^0x/,'');
+  if(/^[0-9a-f]{4}$/.test(s))return '0000'+s+'-0000-1000-8000-00805f9b34fb';
+  if(/^[0-9a-f]{8}$/.test(s))return s+'-0000-1000-8000-00805f9b34fb';
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s))return s;
+  throw new Error('服務 UUID 格式錯誤');
+}
+function handleBytes(c, value, origin) {
+  if(!connected||!value)return;
+  const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+  if(!bytes.length)return;
+  received++;
+  const key=c.uuid+'@'+(c.service?.uuid||'');
+  if(!decoderByChar.has(key))decoderByChar.set(key,new OrbiterDecoder(onTemperature,()=>log('收到有效初始化回覆（非溫度）')));
+  if(received<=8||received%15===0)log(origin+' '+c.uuid+' '+bytes.length+' bytes: '+Array.from(bytes.slice(0,60),b=>b.toString(16).padStart(2,'0')).join(' '));
+  decoderByChar.get(key).feed(bytes);
+  render();
+}
+function onTemperature(t) {
+  valid++; updated=Date.now();
+  liveHistory.add(performance.now(),t.bt,t.et);curveFresh=Number.isFinite(t.bt)&&t.bt!==-1;scheduleCurve();
+  $('bt').textContent=t.bt===-1?'--':String(t.bt);
+  $('et').textContent=t.et===-1?'--':String(t.et);
+  status('已收到有效 Orbiter 溫度封包','success');
+  if(valid===1)log('解析成功 BT='+t.bt+' ET='+t.et+' °C');
+}
+async function cleanup(reason) {
+  generation++;
+  clearTimeout(readTimer);clearInterval(freshnessTimer);
+  connected=false;busy=false;
+  for(const [c,cb] of notifyHandlers) {
+    c.removeEventListener('characteristicvaluechanged',cb);
+  }
+  notifyHandlers=[];readables=[];
+  const old=device;device=undefined;
+  if(old) {
+    old.removeEventListener('gattserverdisconnected',onLost);
+    try { if(old.gatt?.connected)old.gatt.disconnect(); }catch{}
+  }
+  clearReadings();status(reason);render();
+}
+function onLost() { log('GATT 連線已中斷');cleanup('已中斷連線，請重新連接。'); }
+async function safeReadLoop(gen) {
+  if(gen!==generation||!connected)return;
+  for(const c of readables) {
+    if(gen!==generation||!connected)return;
+    try { const v=await c.readValue(); if(gen===generation)handleBytes(c,v,'read'); }
+    catch(e) { log('Read '+c.uuid+': '+(e.message||e)); }
+  }
+  if(gen===generation&&connected) readTimer=setTimeout(()=>safeReadLoop(gen),1000);
+}
+async function connect() {
+  if(busy||connected)return;
+  if(!window.isSecureContext) {status('需要 HTTPS 安全連線。','warning');return;}
+  if(!navigator.bluetooth?.requestDevice) {status('這個瀏覽器未提供 Web Bluetooth。請使用 Bluefy 或支援的 Chrome。','warning');return;}
+  let services;
+  try { services=[...new Set([...candidateUUIDs,...($('uuid').value.trim()?$('uuid').value.split(/[,;\s]+/).filter(Boolean).map(normalizeUUID):[])])]; }
+  catch(e){status(e.message,'warning');return;}
+  resetSession();busy=true;const gen=++generation;render();status('選擇你的烘豆機…');log('開始 BLE 掃描；請選擇自己的烘豆機。');
+  try {
+    const picked=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:services});
+    if(gen!==generation)return;
+    device=picked;log('選擇裝置：'+(device.name||'(未命名)'));
+    device.addEventListener('gattserverdisconnected',onLost);
+    const server=await device.gatt.connect();
+    if(gen!==generation){try{server.disconnect();}catch{}return;}
+    connected=true;connectedAt=Date.now();render();
+    status('BLE 已連線，檢查可讀取的服務…');
+    let found=[];
+    try {found=await server.getPrimaryServices();}
+    catch(e){
+      log('getPrimaryServices: '+(e.message||e));
+      // Some Web Bluetooth wrappers only offer the singular lookup.
+      for(const uuid of services){
+        if(gen!==generation)return;
+        try{const s=await server.getPrimaryService(uuid);found.push(s);}catch{}
+      }
+    }
+    // Bluetooth permissions may expose only services specifically declared above.
+    log('可存取的主要服務：'+found.length);
+    for(const s of found) {
+      if(gen!==generation)return;
+      log('Service '+s.uuid);
+      let chars=[];
+      try {chars=await s.getCharacteristics();}catch(e){log('getCharacteristics: '+(e.message||e));continue;}
+      for(const c of chars){
+        if(gen!==generation)return;
+        const p=c.properties||{};
+        log('Characteristic '+c.uuid+' read='+!!p.read+' notify='+!!p.notify+' indicate='+!!p.indicate);
+        let subscribed=false;
+        if(p.notify||p.indicate) {
+          const cb=e=>{if(gen===generation)handleBytes(c,e.target.value,'notify');};
+          try{c.addEventListener('characteristicvaluechanged',cb);await c.startNotifications();notifyHandlers.push([c,cb]);subscribed=true;}
+          catch(e){c.removeEventListener('characteristicvaluechanged',cb);log('通知訂閱失敗：'+(e.message||e));}
+        }
+        if(p.read){
+          try {const v=await c.readValue();if(gen===generation)handleBytes(c,v,'read');}catch(e){log('初次讀取失敗：'+(e.message||e));}
+          if(!subscribed)readables.push(c);
+        }
+      }
+    }
+    if(gen!==generation)return;
+    busy=false;render();
+    if(!found.length)status('BLE 已連線，但沒有可存取的服務。請提供 BLE 服務 UUID。','warning');
+    else if(!notifyHandlers.length&&!readables.length)status('BLE 已連線，但暫無可用的讀取／通知特徵。','warning');
+    else if(!valid)status('BLE 已連線，等待有效溫度封包…');
+    if(readables.length)readTimer=setTimeout(()=>safeReadLoop(gen),1000);
+    freshnessTimer=setInterval(()=>{
+      if(!connected)return;
+      if(updated&&Date.now()-updated>4000){clearReadings();status('已連線，但溫度資料超過 4 秒未更新。','warning');}
+      else if(!updated&&Date.now()-connectedAt>8000&&(notifyHandlers.length||readables.length))status('已連線，尚未收到有效溫度封包。請複製診斷紀錄。','warning');
+    },1000);
+  } catch(e){
+    if(gen!==generation)return;
+    log('連線錯誤：'+(e.message||e));
+    await cleanup('連線未完成：'+(e.message||e));
+  }
+}
+$('connect').addEventListener('click',connect);
+$('disconnect').addEventListener('click',()=>cleanup('已手動中斷連線。'));
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(trace.join('\n')||$('log').textContent);$('copy').textContent='已複製';}
+  catch{const el=document.createElement('textarea');el.value=trace.join('\n');document.body.appendChild(el);el.select();try{document.execCommand('copy');$('copy').textContent='已複製';}catch{status('請手動選取並複製診斷紀錄。');}el.remove();}
+  setTimeout(()=>$('copy').textContent='複製診斷紀錄',1800);
+});
+render();renderCurve();
+if(!navigator.bluetooth?.requestDevice)status('未偵測到 Web Bluetooth，請在 Bluefy 中開啟。','warning');
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const enabled = document.getElementById('wake-enabled');
+  const status = document.getElementById('wake-status');
+  const retry = document.getElementById('wake-retry');
+  let lock = null;
+  let pending = null;
+  let generation = 0;
+  let active = true;
+  const available = () => window.isSecureContext && typeof navigator.wakeLock?.request === 'function';
+  const desired = () => active && enabled.checked && document.visibilityState === 'visible';
+  function show(message, tone = '') {
+    status.textContent = message;
+    status.className = 'wake-status' + (tone ? ' ' + tone : '');
+    retry.disabled = !enabled.checked || !available() || !!pending || !!(lock && !lock.released);
+  }
+  function idleStatus() {
+    if (!enabled.checked) show('常亮已關閉');
+    else if (!window.isSecureContext) show('需要安全連線（HTTPS）', 'warning');
+    else if (!available()) show('此瀏覽器不支援螢幕常亮', 'warning');
+    else if (!desired()) show('頁面不在前景，已暫停');
+    else show('尚未取得鎖定，可重新申請', 'warning');
+  }
+  function release() {
+    generation++;
+    const old = lock;
+    lock = null;
+    if (old && !old.released) old.release().catch(() => {});
+    idleStatus();
+  }
+  function request() {
+    if (!desired() || !available()) { idleStatus(); return; }
+    if (lock && !lock.released) {
+      show('螢幕常亮已啟用', 'success');
+      return;
+    }
+    if (pending) return;
+    const token = generation;
+    show('正在申請常亮…');
+    retry.disabled = true;
+    pending = (async () => {
+      try {
+        const result = await navigator.wakeLock.request('screen');
+        if (token !== generation || !desired()) {
+          if (!result.released) await result.release();
+          return;
+        }
+        if (result.released) {
+          show('系統未維持常亮，可重新申請', 'warning');
+          return;
+        }
+        lock = result;
+        result.addEventListener('release', () => {
+          if (lock !== result) return;
+          lock = null;
+          if (desired()) show('系統已解除常亮，可重新申請', 'warning');
+          else idleStatus();
+        });
+        show('螢幕常亮已啟用', 'success');
+      } catch (error) {
+        if (token === generation && desired()) show('系統拒絕常亮，可重新申請', 'warning');
+      }
+    })();
+    const task = pending;
+    task.finally(() => {
+      if (pending !== task) return;
+      pending = null;
+      if (token !== generation) {
+        if (desired()) request();
+        else idleStatus();
+      } else {
+        retry.disabled = !enabled.checked || !available() || !!(lock && !lock.released);
+      }
+    });
+  }
+  enabled.addEventListener('change', () => {
+    if (enabled.checked) request();
+    else release();
+  });
+  retry.addEventListener('click', request);
+  document.addEventListener('visibilitychange', () => {
+    if (desired()) request();
+    else release();
+  });
+  window.addEventListener('pagehide', () => { active = false; release(); });
+  window.addEventListener('pageshow', () => { active = true; if (desired()) request(); });
+  request();
+})();
+
+</script>
+</body></html>
