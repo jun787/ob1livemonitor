@@ -3,44 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OB-1 Pro 即時溫度測試 — v3 獨立版</title>
-<meta name="version" content="v3-standalone">
-<meta name="description" content="在本機瀏覽器測試 OB-1 Pro 藍牙唯讀溫度接收">
+<title>OB-1 Pro · 烘焙監測 V4</title>
+<meta name="version" content="4.2.0">
 <style>
-:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:#172126;background:#f6f7f8;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0}main{max-width:900px;padding:22px 16px 42px;margin:auto}h1{font-size:25px;letter-spacing:-.03em;margin:0 0 8px}p{font-size:15px;line-height:1.6;margin:0 0 16px;color:#526067}.notice{font-size:14px}.data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px 0 12px}.data>div{background:#fff;border:1px solid #dce2e5;border-radius:14px;padding:17px 13px}.label{font-size:14px;font-weight:600;color:#53616a}.temp{font-variant-numeric:tabular-nums;font-size:42px;font-weight:650;letter-spacing:-.055em;line-height:1.3;overflow-wrap:anywhere}.unit{font-size:16px;font-weight:400;color:#53616a;margin-left:4px}.buttons{display:flex;gap:8px}.buttons button{flex:1;font-size:16px;font-weight:600;padding:15px 10px;border-radius:10px;border:1px solid #1a5554;background:#216866;color:white;font-family:inherit}.buttons button+button{background:white;border:1px solid #cad2d5;color:#172126}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #43a6a0;outline-offset:3px}.status{margin:16px 0 9px;font-weight:600;font-size:15px;line-height:1.5;min-height:24px;overflow-wrap:anywhere}.info{font-size:14px;color:#53616a;font-variant-numeric:tabular-nums;line-height:1.6}.diagnostic{border-top:1px solid #dce2e5;padding-top:16px;margin-top:24px}summary{cursor:pointer;font-weight:600;font-size:15px}label{font-size:14px;display:block;margin:15px 0 6px}input{width:100%;font-size:16px;padding:12px;border:1px solid #c6cfd3;border-radius:8px;background:white;color:#172126}pre{font-size:13px;background:#162329;color:#e4f4ef;padding:12px;border-radius:8px;min-height:116px;max-height:250px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}a{color:#216866;text-underline-offset:3px}.small{font-size:13px;margin-top:15px}.ror-card{grid-column:1/-1;border-color:#bdcfe9!important;background:#eff6ff!important;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ror-value{color:#2563eb;font-size:clamp(50px,12vw,74px);line-height:1;font-weight:750;letter-spacing:-.065em;font-variant-numeric:tabular-nums;white-space:nowrap}.ror-value .unit{font-size:17px;letter-spacing:0}.chart-card{margin:16px 0;padding:12px 8px 9px;background:#fff;border:1px solid #dce2e5;border-radius:12px}.chart-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;flex-wrap:wrap}.chart-top h2{font-size:17px;margin:0}.chart-time{font-size:15px;font-variant-numeric:tabular-nums;color:#394956;font-weight:600}.chart-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 8px 4px}.chart-controls label{font-size:14px;margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.chart-controls input{width:70px;padding:6px 8px;font-size:16px}.sub-button{padding:8px 11px;border-radius:8px;border:1px solid #c6cfd3;background:white;color:#172126;font:inherit;font-size:14px}.legend{display:flex;gap:14px;justify-content:center;align-items:center;color:#394956;font-size:13px;margin:12px 0 0;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:5px}.swatch{display:inline-block;width:16px;height:3px;border-radius:2px}.curve-canvas{width:100%;height:clamp(245px,52vw,430px);display:block}.chart-note{padding:1px 8px 4px;color:#526067;line-height:1.5;font-size:13px;margin:0}.ror-window-status{color:#465e7d;font-size:13px;font-variant-numeric:tabular-nums;margin-top:4px}.bt-reading{color:#f97316}.et-reading{color:#64748b}
-@media(min-width:700px){.data{grid-template-columns:1fr 1fr 1.4fr}.ror-card{grid-column:auto;display:block}.ror-value{margin-top:6px;font-size:52px}.temp{font-size:42px}}.warning{color:#995016}.success{color:#216866}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#182e31;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;padding: max(6px,env(safe-area-inset-top)) max(13px,env(safe-area-inset-right)) 32px max(13px,env(safe-area-inset-left))}
+header,.row,.legend,.chart-top{display:flex;align-items:center;gap:10px}
+header{min-height:55px}h1,h2{margin:0;font-size:17px}h1{letter-spacing:.3px}h2{font-size:15px}
+small,.small,#phase,.label{font-size:13px;color:#52696b}
+button,input{font:inherit;color:inherit;background:white;border:1px solid #d3dede;padding:10px 12px;border-radius:10px;min-height:44px}
+button,summary{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}
+.plain{border:none;background:transparent;width:44px;display:grid;place-items:center;padding:0;font-size:24px}
+#menu{margin-left:-10px}.primary{background:#12675e;color:white;border:none;font-weight:600}
+#badge{margin-left:auto;font-size:13px}#badge:before{content:"";display:inline-block;background:#88999a;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#badge.on:before{background:#13946e}
+#status:not(:empty){font-size:13px;margin-bottom:9px;color:#496060;overflow-wrap:anywhere}
+#status.warning{background:#fff2da;color:#874c0a;padding:9px;border-radius:9px}
+.grid,.chart{border-radius:17px;overflow:hidden;background:white;border:1px solid #dce5e3}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#e3eae8}
+.cell{padding:10px 16px;background:white;min-width:0}
+.label{display:flex;align-items:center;gap:7px}.label b{letter-spacing:.7px;color:var(--ink,#243e40)}
+.value{font-size:clamp(26px,8vw,38px);font-weight:620;line-height:1.23;letter-spacing:-.7px;color:var(--ink,#20383a)}
+.value small{letter-spacing:0;font-size:12px;margin-left:5px;font-weight:500}
+#ctri{font-size:clamp(21px,6.2vw,34px)}.highlight{background:#e6f4ef;--ink:#10675a}
+.actions{margin:12px 0;justify-content:space-between}.actions button{flex:1;padding:9px 4px}
+#yellow{background:#fff3d3;border-color:#e5bd59;color:#795000;font-weight:600}
+.triplet{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:14px;font-variant-numeric:tabular-nums;margin:10px 0}
+.triplet>div+div{border-left:1px solid #d3dede}
+.triplet b,.triplet small{display:block}
+#phase{display:block;text-align:center;margin:8px 0}
+#ratios{border-top:1px solid #dce5e3;padding-top:10px;color:#175f5a}
+@media(max-width:380px){.triplet{font-size:13px}.triplet small{font-size:12px}}
+.chart{padding:14px 8px 4px}.chart-top{padding:0 7px;justify-content:space-between;gap:4px}
+#chart-ror{color:#2163cc;font-size:15px;font-weight:650}#elapsed{font-size:16px;font-weight:600}
+.legend{justify-content:center;font-size:12px;color:#51646d;margin:10px 0 0;gap:18px}
+.swatch{display:inline-block;width:14px;height:3px;margin:0 5px 3px 0;border-radius:2px}
+canvas{display:block;width:100%;height:clamp(255px,39vh,430px)}
+dialog{color:inherit;border:none;border-radius:18px;padding:16px;width:min(420px,94vw);max-height:88vh;overflow:auto}
+dialog::backdrop{background:#142c3090}
+dialog .row{justify-content:space-between;margin-bottom:10px}
+dialog button:not(.plain){width:100%;margin:4px 0}
+summary{font-weight:600;padding:14px 0}details{border-top:1px solid #e0e7e6;margin-top:10px}
+input[type=number]{width:90px}input{font-size:16px}#uuid{width:100%}
+pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;padding:10px;background:#152c30;color:#edf9f6;border-radius:10px}
+a{color:#12675e}#phase{overflow-wrap:anywhere}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}.cell{padding:15px 22px}canvas{height:420px}.chart{padding:18px}header{min-height:70px}}
+@media(max-width:355px){.cell{padding:8px 10px}.chart-top>*{font-size:13px!important}.label{font-size:12px}}
 </style>
 </head>
-<body>
-<main>
-<h1>OB-1 Pro 即時溫度</h1>
-<p class="notice">唯讀連線測試。請將烘豆機保持在冷機、未加熱、未烘焙狀態，關閉其他已連線 App。</p>
-<section class="data" aria-label="即時溫度">
-<div><div class="label">BT 豆溫</div><div class="temp"><span id="bt" class="bt-reading">--</span><span class="unit">°C</span></div></div>
-<div><div class="label">ET 環境溫</div><div class="temp"><span id="et" class="et-reading">--</span><span class="unit">°C</span></div></div>
-<div class="ror-card"><div><div class="label">BT RoR</div><div class="ror-window-status" id="ror-status">等待溫度資料</div></div><div class="ror-value"><span id="live-ror">--</span><span class="unit">°C/分</span></div></div>
+<body><main>
+<header><button class="plain" id="menu" aria-label="開啟選單" aria-haspopup="dialog"><svg width="23" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3H21M2 10H21M2 17H21"/></svg></button>
+<h1>OB-1 Pro</h1><small>V4.2</small><span id="badge">未連線</span></header>
+<div id="status" role="status">從左上角選單連接烘豆機</div>
+<section class="grid" aria-label="烘焙讀數">
+<div class="cell " style="--ink:#cb5514"><div class="label"><b>BT</b>豆溫</div><div class="value"><span id="bt">--</span><small>°C</small></div></div>
+<div class="cell " style="--ink:#536780"><div class="label"><b>ET</b>環境溫</div><div class="value"><span id="et">--</span><small>°C</small></div></div>
+<div class="cell highlight" style=""><div class="label"><b>CTRI</b>累積熱反應</div><div class="value"><span id="ctri">--</span><small>等效秒</small></div></div>
+<div class="cell highlight" style=""><div class="label"><b>HTR</b>高溫占比</div><div class="value"><span id="htr">--</span><small>%</small></div></div>
+<div class="cell " style="--ink:#2163cc"><div class="label"><b>RoR</b>升溫率</div><div class="value"><span id="live-ror">--</span><small>°C/分</small></div></div>
+<div class="cell " style="--ink:#536780"><div class="label"><b>DTR</b>發展時間比</div><div class="value"><span id="dtr">--</span><small>%</small></div></div>
 </section>
-<div class="buttons"><button id="connect">連接烘豆機</button><button id="disconnect" disabled>中斷連線</button></div>
-<div class="status" id="status" role="status" aria-live="polite">尚未連線</div>
-<div class="info" id="info">有效溫度封包：0　收到資料：0<br>最後更新：—</div>
-<section class="chart-card" aria-label="即時烘焙曲線">
-<div class="chart-top"><h2>即時烘焙曲線</h2><span class="chart-time" id="elapsed">00:00</span></div>
+<div style="display:flex;justify-content:space-around;margin-top:12px;font-variant-numeric:tabular-nums">
+<span>火力 <b id="power">--</b></span><span>風門 <b id="fan">--</b></span><span>轉速 <b id="drum">--</b></span></div>
+<span id="phase" role="status">等待豆溫資料</span>
+<div class="triplet" aria-label="事件時間與豆溫">
+<div>回溫點<b id="tpPoint">-</b></div>
+<div>黃點<b id="yellowPoint">-</b></div>
+<div>一爆點<b id="fcPoint">-</b></div>
+</div>
+<div class="row actions"><button id="yellow" disabled>標記轉黃</button><button class="primary" id="fc" disabled>標記一爆</button></div>
+<section class="chart" aria-label="即時烘焙曲線">
+<div class="chart-top"><h2>即時烘焙曲線</h2><span id="chart-ror">RoR --</span><span id="elapsed">00:00</span></div>
 <div class="legend"><span><i class="swatch" style="background:#f97316"></i>BT</span><span><i class="swatch" style="background:#94a3b8"></i>ET</span><span><i class="swatch" style="background:#3b82f6"></i>RoR</span></div>
 <canvas class="curve-canvas" id="live-chart" aria-label="即時 BT、ET、RoR 雙軸圖表"></canvas>
-<div class="chart-controls"><label>RoR 回歸視窗 <input id="ror-window" type="number" inputmode="numeric" min="2" max="300" step="1" value="30"> 秒</label><button type="button" id="reset-curve" class="sub-button">重置曲線</button></div>
-<p class="chart-note" id="chart-note">第一筆有效封包開始計時。重置僅清除本頁曲線，不影響烘豆機。</p>
+<div class="triplet" id="ratios" aria-label="三段比例與時間">
+<div><small>入豆至轉黃</small><b id="aRatio">A -</b></div>
+<div><small>轉黃至一爆</small><b id="bRatio">B -</b></div>
+<div><small>一爆後</small><b id="cRatio">C -</b></div>
+</div>
 </section>
-<details class="diagnostic">
-<summary>連線診斷</summary>
+<dialog id="panel" aria-label="監測選單">
+<div class="row"><h2>監測選單</h2><button id="close" class="plain" aria-label="關閉">×</button></div>
+<button id="connect" class="primary">連接烘豆機</button><button id="disconnect" disabled>中斷連線</button>
+<button id="batch" disabled>手動入豆</button>
+<button id="reset-curve">重置曲線與反應量</button>
+<p class="small">自動辨識入豆與下豆，手動備援只影響本頁。轉黃與一爆只記在本頁，再按一次可撤銷。三段比例依目前總時間計算，下豆後固定。斷線後請重連同一台，重新整理會清除紀錄。</p>
+<details><summary>曲線與反應量</summary>
+<label>RoR 回歸視窗 <input id="ror-window" type="number" min="2" max="300" value="30"> 秒</label>
+<p id="ror-status"></p>
+<p class="small">依 Roasting-Curve，入豆後持平或降溫，首次回升前低於入豆溫的最後一點為 TP。從 TP 後首次達 100°C 的樣本起算，缺秒不補算。CTRI 為 100°C 等效秒數，活化能 100 kJ/mol。HTR 為 190°C 以上的反應量占比。未手動標記一爆時 DTR 保留空值。</p>
+<p id="bins" class="small"></p></details>
+<details><summary>連線診斷與封包</summary>
+<div id="info"></div>
+<p class="small">機器事件仍在觀察中。下列為原始位元組，位置從 0 起算。</p>
+<pre id="extra">等待有效封包</pre>
+<fieldset id="exports" disabled style="border:0;padding:0;margin:0;min-width:0">
+<button id="shareFile">分享完整紀錄</button>
+<button id="copyAll">複製完整紀錄</button>
+<button id="showAll">顯示完整紀錄</button>
+<button id="save">下載 JSON</button>
+</fieldset>
+<p id="result" role="status" class="small"></p>
+<textarea hidden id="raw" aria-label="匯出文字" readonly rows="6" style="width:100%;font-size:16px;user-select:text;-webkit-user-select:text"></textarea><div id="count" class="small"></div>
+<p class="small">僅存在本頁記憶體，最多保留最近 50,000 筆。檔案含接收時間、通道及本頁操作，請於關頁前匯出。</p>
 <label for="uuid">已知 BLE 服務 UUID（選填）</label>
 <input id="uuid" placeholder="可貼入完整 UUID，或 FFE0 等短 UUID" autocomplete="off" autocapitalize="off" spellcheck="false">
 <p class="small">預設嘗試常見 BLE UART 服務候選（尚未證實適用本機）；如知道真實 UUID，請填入後重新連線。只使用 GATT 讀取與通知訂閱，不傳送烘焙機指令。</p>
+<p class="small">下方為抽樣摘要。分析事件請使用上方完整紀錄。</p>
 <pre id="log">等待連線。</pre>
-<button type="button" id="copy" style="padding:9px 12px;border-radius:8px;border:1px solid #c6cfd3;background:white;font:inherit;font-size:14px">複製診斷紀錄</button>
+<button type="button" id="copy" style="padding:9px 12px;border-radius:8px;border:1px solid #c6cfd3;background:white;font:inherit;font-size:14px">複製診斷摘要</button>
 </details>
 <p class="small">溫度解析依據：<a href="https://github.com/artisan-roaster-scope/artisan/blob/master/src/artisanlib/orbiter.py" target="_blank" rel="noopener">Artisan Orbiter 通訊實作</a>。圖表沿用 <a href="https://github.com/jun787/Roasting-Curve" target="_blank" rel="noopener">Roasting-Curve</a> 的 BT／ET 雙軸與 RoR 回歸邏輯。沒有有效封包時不顯示推測溫度。</p>
-</main>
+<small>OB-1 Pro · V4.2.0 · 唯讀監測</small></dialog></main>
 <script>
 // Independent decoder for the documented Orbiter wire format as observed in Artisan.
 // Source: https://github.com/artisan-roaster-scope/artisan/blob/master/src/artisanlib/orbiter.py
@@ -74,7 +149,7 @@
         const msg = Uint8Array.from(this.pending.splice(0, FRAME_SIZE));
         if (msg[2] === 1) { this.onInit(); continue; }
         const v = new DataView(msg.buffer);
-        this.onTemperature({bt:v.getInt16(10,true), dt:v.getInt16(12,true), it:v.getInt16(14,true), et:v.getInt16(16,true)});
+        this.onTemperature({state:msg[6],sec:v.getUint16(4,true),power:msg[22],drum:msg[23],fan:msg[24],bt:v.getInt16(10,true), dt:v.getInt16(12,true), it:v.getInt16(14,true), et:v.getInt16(16,true)});
       }
     }
   }
@@ -108,7 +183,7 @@
       if(!isTemp(bt)||!Number.isFinite(t)){
         start=i+1;sumT=sumBt=sumTT=sumTBt=n=0;continue;
       }
-      if(i>0 && (!isTemp(samples[i-1].bt)||t-samples[i-1].t>MAX_GAP||t<samples[i-1].t)){
+      if(i>0 && (samples[i].gap||!isTemp(samples[i-1].bt)||t-samples[i-1].t>MAX_GAP||t<samples[i-1].t)){
         start=i;sumT=sumBt=sumTT=sumTBt=n=0;
       }
       sumT+=t;sumBt+=bt;sumTT+=t*t;sumTBt+=t*bt;n++;
@@ -130,13 +205,13 @@
     constructor(){this.reset();}
     reset(){this.samples=[];this.first=null;}
     add(nowMs,bt,et){
-      if(!Number.isFinite(nowMs)||(!isTemp(bt)&&!isTemp(et)))return;
+      if(!Number.isFinite(nowMs)||(!isTemp(bt)&&!isTemp(et)&&this.first===null))return;
       if(this.first===null)this.first=nowMs;
       const t=Math.max(0,(nowMs-this.first)/1000);
       const sample={t,bt:isTemp(bt)?bt:null,et:isTemp(et)?et:null};
       const last=this.samples[this.samples.length-1];
       if(last&&t<last.t)return;
-      if(last&&Math.floor(last.t)===Math.floor(t))this.samples[this.samples.length-1]=sample;
+      if(last&&(last.t!==0||t===0)&&Math.floor(last.t)===Math.floor(t))this.samples[this.samples.length-1]=sample;
       else this.samples.push(sample);
     }
   }
@@ -152,7 +227,7 @@
     const duration=Math.max(120,Math.ceil((last+1)/60)*60);
     return {rightMax,tempMax:rightMax*10,duration};
   }
-  function drawChart(canvas,samples,series) {
+  function drawChart(canvas,samples,series,fc=null,yellow=null) {
     const rect=canvas.getBoundingClientRect();
     const width=Math.max(1,Math.round(rect.width)),height=Math.max(1,Math.round(rect.height));
     if(width<60||height<60)return;
@@ -186,7 +261,7 @@
         const t=samples[i].t,v=data[i];
         if(!Number.isFinite(v)){previous=null;continue;}
         const x=mapX(t),y=mapY(v);
-        if(previous===null||t-previous>MAX_GAP)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        if(samples[i].gap||previous===null||t-previous>MAX_GAP)ctx.moveTo(x,y);else ctx.lineTo(x,y);
         previous=t;
       }
       ctx.stroke();
@@ -198,6 +273,14 @@
     drawSeries(samples.map(s=>s.bt),mapTempY,colors.bt);
     drawSeries(samples.map(s=>s.et),mapTempY,colors.et);
     drawSeries(series.map(v=>Number.isFinite(v)&&v>=0?v:null),mapRorY,colors.ror);
+    for(const [time,label,color] of [[yellow,'Y','#a76e00'],[fc,'FC','#175f5a']]){
+      if(time===null)continue;
+      const x=mapX(time);
+      ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=1;ctx.setLineDash([4,3]);
+      line(x,m.top,x,m.top+h);
+      ctx.textAlign=x>m.left+w/2?'right':'left';ctx.textBaseline='top';
+      ctx.fillText(label,x+(ctx.textAlign==='right'?-4:4),m.top+(label==='Y'?18:3));
+    }
     ctx.restore();
   }
   root.LiveCurve={LiveHistory,computeRoR,scaleFor,drawChart,timeLabel};
@@ -227,6 +310,221 @@ const liveHistory=new LiveCurve.LiveHistory();
 let rorWindow=30,curveTimer=null,curveFresh=false;
 try{const saved=Number(localStorage.getItem('roast.rorWindowSeconds'));if(Number.isInteger(saved)&&saved>=2&&saved<=300)rorWindow=saved;}catch{}
 $('ror-window').value=rorWindow;
+// V4.2.0 · observation is independent of the temperature decoder.
+const panel=$('panel');
+$('menu').onclick=()=>panel.showModal();
+$('close').onclick=()=>panel.close();
+const capture=[], observers=new Map(), limit=50000;
+let cursor=0;
+function record(source,key,hex){
+  const row=[new Date().toISOString(),Math.round(performance.now()),source,key,hex];
+  if(capture.length<limit)capture.push(row);
+  else {capture[cursor]=row;cursor=(cursor+1)%limit;}
+  $('count').textContent='已保留 '+capture.length+' 筆';
+  $('exports').disabled=false;
+}
+function snapshot(){
+  return JSON.stringify({version:'4.2.0',columns:['utc','elapsed_ms','source','characteristic@service','hex'],rows:capture.slice(cursor).concat(capture.slice(0,cursor))});
+}
+function showRaw(text,message){
+  const box=$('raw');
+  box.value=text;
+  box.hidden=false;
+  $('result').textContent=message+' 此為操作當下的快照，新增資料後請重新匯出。';
+  box.focus();
+  box.select();
+  box.setSelectionRange(0,text.length);
+}
+function prepareExport(){
+  $('raw').hidden=true;
+  $('raw').value='';
+  $('result').textContent='';
+  return snapshot();
+}
+$('showAll').onclick=()=>showRaw(prepareExport(),'請長按文字，全選並複製。');
+async function copyText(text,label){
+  try{
+    await navigator.clipboard.writeText(text);
+    $('result').textContent='已複製'+label;
+  }catch{
+    showRaw(text,'無法自動複製'+label+'，請長按並全選複製。');
+  }
+}
+$('copyAll').onclick=()=>copyText(prepareExport(),'完整紀錄');
+const filename=()=>'OB1-v4-'+Date.now()+'.json';
+$('shareFile').onclick=async()=>{
+  const text=prepareExport();
+  try{
+    const files=[new File([text],filename(),{type:'application/json'})];
+    if(navigator.canShare && !navigator.canShare({files}))throw new Error();
+    await navigator.share({files});
+    $('result').textContent='已送交分享選單，請確認檔案已儲存。';
+  }catch(e){
+    if(e.name==='AbortError')$('result').textContent='分享已取消，可改用複製完整紀錄。';
+    else showRaw(text,'無法分享檔案，請長按全選複製或改用下載。');
+  }
+};
+$('save').onclick=()=>{
+  const text=prepareExport();
+  try{
+    const a=document.createElement('a');
+    const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+    a.href=url;
+    a.download=filename();
+    document.body.append(a);
+    try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+    $('result').textContent='若未出現下載，請改用分享或複製完整紀錄。';
+  }catch{showRaw(text,'無法下載，請長按全選複製。');}
+};
+const hex=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join(' ');
+function observe(key,bytes,origin){
+  record(origin,key,hex(bytes));
+  if(!observers.has(key))observers.set(key,[]);
+  const buf=observers.get(key);
+  for(const byte of bytes){
+    buf.push(byte);
+    if(buf.length<28)continue;
+    if(buf[0]===255&&buf[1]===255&&buf.slice(2,27).reduce((a,b)=>a^b,0)===buf[27]){
+      const v=new DataView(Uint8Array.from(buf).buffer);
+      $('extra').textContent='類型 '+buf[2]+' · XOR 通過\n'+(buf[2]===0?
+        '03–09  '+hex(buf.slice(3,10))+'\n10–17  '+[10,12,14,16].map(i=>v.getInt16(i,true)).join(' / ')+'\n18–26  '+hex(buf.slice(18,27)):hex(buf));
+      buf.length=0;
+    }else buf.shift();
+  }
+}
+let mode='idle', heat, lastBT=0, yellow=null, fc=null, machine=false, lastState=null;
+let yellowSample=null, fcSample=null;
+let sourceId=null, interrupted=false, partial=false;
+const elapsed=()=>liveHistory.samples.at(-1)?.t??0;
+function freshBatch(){
+  heat={tp:-1,first:-1,total:0,q:[0,0,0,0,0,0],gap:false};
+}
+freshBatch();
+// Roasting-Curve thermal.js initial non-increasing run. Require a complete lead-in.
+function advance(a){
+  const r=heat;
+  r.gap=partial||a.some(p=>p.gap||p.bt===null);
+  if(partial||!a.length||a[0].bt===null)return;
+  let tp=0;
+  while(tp+1<a.length){
+    const n=a[tp+1];
+    if(n.gap||n.bt===null)return;
+    if(n.bt>a[tp].bt)break;
+    tp++;
+  }
+  if(!tp||tp===a.length-1||a[tp].bt>=a[0].bt)return;
+  r.tp=tp;
+  r.first=a.findIndex((p,i)=>i>tp&&p.bt>=100);
+  if(r.first<0)return;
+  for(let i=r.first;i<a.length-1;i++){
+    const p=a[i],n=a[i+1],dt=n.t-p.t;
+    if(n.gap||p.bt===null||n.bt===null||dt>4||dt<=0){
+      r.gap=true;continue;
+    }
+    if(p.bt<100)continue;
+    const q=dt*Math.exp(100000/8.314462618*(1/373.15-1/(p.bt+273.15)));
+    if(!Number.isFinite(q)){r.gap=true;continue;}
+    r.q[[150,170,180,190,195].filter(t=>p.bt>=t).length]+=q;
+    r.total+=q;
+  }
+}
+function showEvents(){
+  const samples=liveHistory.samples,total=elapsed();
+  const tp=samples[heat.tp];
+  const clock=t=>LiveCurve.timeLabel(Math.round(t));
+  function point(id,p){
+    $(id).textContent=p?clock(p.t)+(p.bt===null?'':' '+p.bt+'°C'):'-';
+  }
+  point('tpPoint',tp);
+  point('yellowPoint',yellowSample);
+  point('fcPoint',fcSample);
+  // Roasting-Curve buildPhases, using the current clock until drop.
+  const invalid=[yellow,fc].some(t=>t!==null&&(t<=(tp?.t??0)||t>total))
+    ||(yellow!==null&&fc!==null&&yellow>=fc);
+  const duration=[yellow,yellow!==null&&fc!==null?fc-yellow:null,fc!==null?total-fc:null];
+  duration.forEach((d,i)=>{
+    const label='ABC'[i];
+    $(label.toLowerCase()+'Ratio').textContent=label+' '+(invalid||!total||d===null?'-':
+      Math.round(100*d/total)+'% '+clock(d));
+  });
+  if(invalid)$('phase').textContent='請檢查標記順序';
+}
+function showBatch(){
+  const live=mode==='live',done=mode==='done',r=heat;
+  const ok=connected&&curveFresh&&Date.now()-lastBT<=4000;
+  $('batch').disabled=!live&&!ok;
+  $('batch').textContent=live?'手動下豆':'手動入豆';
+  $('fc').disabled=!live||!ok||elapsed()<=0;
+  $('yellow').disabled=$('fc').disabled||(fc!==null&&yellow===null);
+  if(yellow!==null&&elapsed()<=yellow)$('fc').disabled=true;
+  $('yellow').textContent=yellow===null?'標記轉黃':'撤銷轉黃';
+  $('fc').textContent=fc===null?'標記一爆':'撤銷一爆';
+  $('dtr').textContent=fc===null||!elapsed()?'--':((elapsed()-fc)*100/elapsed()).toFixed(1);
+  const phase=done?'本鍋已結束':!live?(ok?'等待入豆':'等待豆溫資料'):!ok?'資料中斷':partial?'中途連線':r.first>=0?'反應量累積中':r.tp>=0?'等待 100°C':'等待回溫點';
+  $('phase').textContent=phase+(r.gap?' · 資料不完整':'');
+  showEvents();
+  $('ctri').textContent=r.total?r.total.toLocaleString('en-US',{maximumFractionDigits:0}):'--';
+  $('htr').textContent=r.total?((r.q[4]+r.q[5])*100/r.total).toFixed(1):'--';
+  $('bins').textContent=r.q.map((v,i)=>'Q'+(i+1)+' '+v.toFixed(1)).join(' · ');
+}
+function updateBatch(samples){
+  $('chart-ror').textContent='RoR '+$('live-ror').textContent;
+  // Recompute from retained samples so same-second replacements never double-count.
+  if(mode==='live'){freshBatch();advance(samples);}
+  showBatch();
+}
+function begin(auto,second=0){
+  liveHistory.reset();freshBatch();mode='live';machine=auto;
+  yellowSample=fcSample=null;yellow=fc=null;partial=second>0;interrupted=false;
+  if(auto)liveHistory.first=0;
+  record(auto?(partial?'auto-join':'auto-charge'):'local-charge',String(second),'');
+}
+function finish(source){
+  renderCurve();mode='done';record(source,String(elapsed()),'');renderCurve();
+}
+$('yellow').onclick=()=>{
+  if(mode!=='live'||!connected||!curveFresh||Date.now()-lastBT>4000||elapsed()<=0)return;
+  if(yellow===null&&fc!==null)return;
+  if(yellow!==null&&!confirm('撤銷轉黃標記？'))return;
+  yellowSample=yellow===null?liveHistory.samples.at(-1):null;
+  yellow=yellowSample?.t??null;
+  record(yellow===null?'local-yellow-undo':'local-yellow',String(elapsed()),'');
+  renderCurve();
+};
+$('fc').onclick=()=>{
+  if(mode!=='live'||!connected||!curveFresh||Date.now()-lastBT>4000||elapsed()<=0)return;
+  if(fc===null&&yellow!==null&&elapsed()<=yellow)return;
+  if(fc!==null&&!confirm('撤銷一爆標記？'))return;
+  fcSample=fc===null?liveHistory.samples.at(-1):null;
+  fc=fcSample?.t??null;
+  record(fc===null?'local-fc-undo':'local-fc',String(elapsed()),'');
+  renderCurve();
+};
+$('batch').onclick=()=>{
+  panel.close();
+  if(mode==='live'){finish('local-end');return;}
+  if(!curveFresh||!connected||Date.now()-lastBT>4000)return;
+  if(mode==='done'&&!confirm('開始新鍋並清除上鍋曲線？'))return;
+  begin(false);
+  liveHistory.add(performance.now(),Number($('bt').textContent),$('et').textContent==='--'?null:Number($('et').textContent));
+  renderCurve();
+};
+function acceptSample(t){
+  const roasting=t.state===0xc5;
+  if(roasting&&lastState!==0xc5&&mode!=='live')begin(true,t.sec);
+  if(mode==='live'&&(t.state===0xc9||(machine&&[0xc3,0xc1].includes(t.state))))finish('auto-end');
+  lastState=t.state;
+  if(mode==='done')return;
+  const a=liveHistory.samples,prev=a.at(-1);
+  if(mode==='live'&&machine){
+    if(!roasting||(prev&&t.sec<=prev.t))return;
+    liveHistory.add(t.sec*1000,t.bt,t.et);
+  }else liveHistory.add(performance.now(),t.bt,t.et);
+  const n=a.at(-1);
+  if(n&&prev&&n!==prev&&(interrupted||n.t-prev.t>(machine?1:4)))n.gap=true;
+  interrupted=false;
+}
+
 function scheduleCurve(){
   if(curveTimer!==null)return;
   curveTimer=setTimeout(()=>{curveTimer=null;renderCurve();},200);
@@ -236,17 +534,20 @@ function renderCurve(){
   const {values,spans}=LiveCurve.computeRoR(samples,rorWindow);
   const n=samples.length-1,v=values[n],span=spans[n]||0;
   $('elapsed').textContent=LiveCurve.timeLabel(n>=0?samples[n].t:0);
-  $('live-ror').textContent=curveFresh&&Number.isFinite(v)?(Math.abs(v)<0.05?'0.0':v.toFixed(1)):'--';
-  if(!curveFresh)$('ror-status').textContent=n>=0?'資料未即時更新':'等待溫度資料';
+  $('live-ror').textContent=mode!=='done'&&curveFresh&&Number.isFinite(v)?(Math.abs(v)<0.05?'0.0':v.toFixed(1)):'--';
+  if(mode==='done')$('ror-status').textContent='本鍋已結束';
+  else if(!curveFresh)$('ror-status').textContent=n>=0?'資料未即時更新':'等待溫度資料';
   else if(!Number.isFinite(v))$('ror-status').textContent='累積溫度樣本中';
   else $('ror-status').textContent=span<rorWindow-1.5?'部分視窗 · '+span.toFixed(0)+'/'+rorWindow+' 秒':rorWindow+' 秒線性回歸';
-  LiveCurve.drawChart($('live-chart'),samples,values);
+  LiveCurve.drawChart($('live-chart'),samples,values,fc,yellow);
+  try{updateBatch(samples);}catch(e){console.warn(e);$('phase').textContent='反應量計算暫停';}
 }
 function resetCurve(){
+  mode="idle";yellowSample=fcSample=null;yellow=fc=null;machine=false;partial=false;interrupted=false;lastState=null;freshBatch();lastBT=0;
   liveHistory.reset();curveFresh=false;
   renderCurve();
 }
-$('reset-curve').addEventListener('click',resetCurve);
+$('reset-curve').addEventListener('click',()=>{if(!liveHistory.samples.length||confirm('清除目前曲線與反應量？')){resetCurve();record('local-reset','','');panel.close();}});
 $('ror-window').addEventListener('change',()=>{
   const v=Number($('ror-window').value);
   if(Number.isInteger(v)&&v>=2&&v<=300){rorWindow=v;try{localStorage.setItem('roast.rorWindowSeconds',String(v));}catch{}}
@@ -262,14 +563,16 @@ function log(text) {
 }
 function status(text,kind='') { $('status').textContent=text; $('status').className='status '+kind; }
 function render() {
+  $('badge').textContent=connected?'已連線':busy?'連線中':'未連線';
+  $('badge').classList.toggle('on',connected);
   $('connect').disabled=busy||connected;
   $('disconnect').disabled=!connected&&!device;
   $('uuid').disabled=busy||connected;
   $('info').textContent='有效溫度封包：'+valid+'　收到資料：'+received+'\n最後更新：'+(updated?new Date(updated).toLocaleTimeString('zh-TW',{hour12:false}):'—');
   $('info').style.whiteSpace='pre-line';
 }
-function clearReadings() { $('bt').textContent='--'; $('et').textContent='--'; curveFresh=false; $('live-ror').textContent='--'; $('ror-status').textContent=liveHistory.samples.length?'資料未即時更新':'等待溫度資料'; }
-function resetSession() { received=0;valid=0;updated=0;connectedAt=0;trace=[];decoderByChar.clear();resetCurve();clearReadings();render(); }
+function clearReadings() { for(const key of ["power","drum","fan"])$(key).textContent="--"; curveFresh=false; $('chart-ror').textContent='RoR --';showBatch(); $('bt').textContent='--'; $('et').textContent='--'; curveFresh=false; $('live-ror').textContent='--'; $('ror-status').textContent=liveHistory.samples.length?'資料未即時更新':'等待溫度資料'; }
+function resetSession() { received=0;valid=0;updated=0;connectedAt=0;trace=[];decoderByChar.clear();observers.clear();$("extra").textContent="等待有效封包";if(mode==="idle")resetCurve();clearReadings();render(); }
 function normalizeUUID(text) {
   const s=text.trim().toLowerCase().replace(/^0x/,'');
   if(/^[0-9a-f]{4}$/.test(s))return '0000'+s+'-0000-1000-8000-00805f9b34fb';
@@ -286,17 +589,22 @@ function handleBytes(c, value, origin) {
   if(!decoderByChar.has(key))decoderByChar.set(key,new OrbiterDecoder(onTemperature,()=>log('收到有效初始化回覆（非溫度）')));
   if(received<=8||received%15===0)log(origin+' '+c.uuid+' '+bytes.length+' bytes: '+Array.from(bytes.slice(0,60),b=>b.toString(16).padStart(2,'0')).join(' '));
   decoderByChar.get(key).feed(bytes);
+  try{observe(key,bytes,origin);}catch(e){console.warn(e);}
   render();
 }
 function onTemperature(t) {
   valid++; updated=Date.now();
-  liveHistory.add(performance.now(),t.bt,t.et);curveFresh=Number.isFinite(t.bt)&&t.bt!==-1;scheduleCurve();
+  if(t.bt!==-1)lastBT=updated;
+  for(const key of ['power','drum','fan'])$(key).textContent=t[key];
+  acceptSample(t);
+  curveFresh=Number.isFinite(t.bt)&&t.bt!==-1;scheduleCurve();
   $('bt').textContent=t.bt===-1?'--':String(t.bt);
   $('et').textContent=t.et===-1?'--':String(t.et);
-  status('已收到有效 Orbiter 溫度封包','success');
+  status('','success');
   if(valid===1)log('解析成功 BT='+t.bt+' ET='+t.et+' °C');
 }
 async function cleanup(reason) {
+  if(mode==='live'){interrupted=true;record('disconnect','','');}
   generation++;
   clearTimeout(readTimer);clearInterval(freshnessTimer);
   connected=false;busy=false;
@@ -328,10 +636,13 @@ async function connect() {
   let services;
   try { services=[...new Set([...candidateUUIDs,...($('uuid').value.trim()?$('uuid').value.split(/[,;\s]+/).filter(Boolean).map(normalizeUUID):[])])]; }
   catch(e){status(e.message,'warning');return;}
-  resetSession();busy=true;const gen=++generation;render();status('選擇你的烘豆機…');log('開始 BLE 掃描；請選擇自己的烘豆機。');
+  panel.close();resetSession();busy=true;const gen=++generation;render();status('選擇你的烘豆機…');log('開始 BLE 掃描；請選擇自己的烘豆機。');
   try {
     const picked=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:services});
     if(gen!==generation)return;
+    const id=picked.id||picked.name;
+    if(sourceId&&sourceId!==id)resetCurve();
+    sourceId=id;
     device=picked;log('選擇裝置：'+(device.name||'(未命名)'));
     device.addEventListener('gattserverdisconnected',onLost);
     const server=await device.gatt.connect();
@@ -389,12 +700,12 @@ async function connect() {
   }
 }
 $('connect').addEventListener('click',connect);
-$('disconnect').addEventListener('click',()=>cleanup('已手動中斷連線。'));
-$('copy').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(trace.join('\n')||$('log').textContent);$('copy').textContent='已複製';}
-  catch{const el=document.createElement('textarea');el.value=trace.join('\n');document.body.appendChild(el);el.select();try{document.execCommand('copy');$('copy').textContent='已複製';}catch{status('請手動選取並複製診斷紀錄。');}el.remove();}
-  setTimeout(()=>$('copy').textContent='複製診斷紀錄',1800);
-});
+$('disconnect').addEventListener('click',()=>{panel.close();cleanup('已手動中斷連線。')});
+$('copy').onclick=()=>{
+  const text=trace.join('\n')||$('log').textContent;
+  $('raw').hidden=true;
+  copyText(text,'診斷摘要').then(()=>$('result').scrollIntoView({block:'center'}));
+};
 render();renderCurve();
 if(!navigator.bluetooth?.requestDevice)status('未偵測到 Web Bluetooth，請在 Bluefy 中開啟。','warning');
 
