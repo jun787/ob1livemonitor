@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OB-1 Pro · 烘焙監測 V4</title>
+<title>OB-1 Pro · 烘焙監測</title>
 <meta name="version" content="4.3.0">
 <style>
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 </head>
 <body><main>
 <header><button class="plain" id="menu" aria-label="開啟選單" aria-haspopup="dialog"><svg width="23" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3H21M2 10H21M2 17H21"/></svg></button>
-<h1>OB-1 Pro</h1><small>V4.2</small><span id="badge">未連線</span></header>
+<h1>OB-1 Pro</h1><small data-version></small><span id="badge">未連線</span></header>
 <div id="status" role="status">從左上角選單連接烘豆機</div>
 <section class="grid" aria-label="烘焙讀數">
 <div class="cell " style="--ink:#cb5514"><div class="label"><b>BT</b>豆溫</div><div class="value"><span id="bt">--</span><small>°C</small></div></div>
@@ -120,7 +120,7 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 <button type="button" id="copy" style="padding:9px 12px;border-radius:8px;border:1px solid #c6cfd3;background:white;font:inherit;font-size:14px">複製診斷摘要</button>
 </details>
 <p class="small">溫度解析依據：<a href="https://github.com/artisan-roaster-scope/artisan/blob/master/src/artisanlib/orbiter.py" target="_blank" rel="noopener">Artisan Orbiter 通訊實作</a>。圖表沿用 <a href="https://github.com/jun787/Roasting-Curve" target="_blank" rel="noopener">Roasting-Curve</a> 的 BT／ET 雙軸與 RoR 回歸邏輯。沒有有效封包時不顯示推測溫度。</p>
-<small>OB-1 Pro · V4.3.0 · 唯讀監測</small></dialog></main>
+<small>OB-1 Pro · <span data-version></span> · 唯讀監測</small></dialog></main>
 <script>
 // Independent decoder for the documented Orbiter wire format as observed in Artisan.
 // Source: https://github.com/artisan-roaster-scope/artisan/blob/master/src/artisanlib/orbiter.py
@@ -296,6 +296,9 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 </script>
 <script>
 'use strict';
+const appVersion = document.querySelector('meta[name="version"]').content;
+document.title += ' V' + appVersion;
+document.querySelectorAll('[data-version]').forEach(el => el.textContent = 'V' + appVersion);
 const $ = id => document.getElementById(id);
 const candidateUUIDs = [
   '0000ffe0-0000-1000-8000-00805f9b34fb',
@@ -316,7 +319,7 @@ const liveHistory=new LiveCurve.LiveHistory();
 let rorWindow=30,curveTimer=null,curveFresh=false;
 try{const saved=Number(localStorage.getItem('roast.rorWindowSeconds'));if(Number.isInteger(saved)&&saved>=2&&saved<=300)rorWindow=saved;}catch{}
 $('ror-window').value=rorWindow;
-// V4.3.0 · observation is independent of the temperature decoder.
+// Observation is independent of the temperature decoder.
 const panel=$('panel');
 $('menu').onclick=()=>panel.showModal();
 $('close').onclick=()=>panel.close();
@@ -330,7 +333,7 @@ function record(source,key,hex){
   $('exports').disabled=false;
 }
 function snapshot(){
-  return JSON.stringify({version:'4.3.0',columns:['utc','elapsed_ms','source','characteristic@service','hex'],rows:capture.slice(cursor).concat(capture.slice(0,cursor))});
+  return JSON.stringify({version:appVersion,columns:['utc','elapsed_ms','source','characteristic@service','hex'],rows:capture.slice(cursor).concat(capture.slice(0,cursor))});
 }
 function showRaw(text,message){
   const box=$('raw');
