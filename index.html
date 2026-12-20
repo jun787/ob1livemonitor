@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OB-1 Pro · 烘焙監測 V4</title>
-<meta name="version" content="4.2.0">
+<meta name="version" content="4.3.0">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5f4;color:#182e31;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -50,6 +50,10 @@ pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-heig
 a{color:#12675e}#phase{overflow-wrap:anywhere}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}.cell{padding:15px 22px}canvas{height:420px}.chart{padding:18px}header{min-height:70px}}
 @media(max-width:355px){.cell{padding:8px 10px}.chart-top>*{font-size:13px!important}.label{font-size:12px}}
+#live-chart{touch-action:pan-y pinch-zoom;cursor:crosshair;user-select:none;-webkit-touch-callout:none}
+.plot{position:relative}
+#cursorLine{position:absolute;pointer-events:none;border-left:1px dashed #175f5a}
+#probe{display:block;text-align:center;font:500 12px/1.6 system-ui;font-variant-numeric:tabular-nums;color:#175f5a;min-height:3.2em}
 </style>
 </head>
 <body><main>
@@ -76,7 +80,8 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 <section class="chart" aria-label="即時烘焙曲線">
 <div class="chart-top"><h2>即時烘焙曲線</h2><span id="chart-ror">RoR --</span><span id="elapsed">00:00</span></div>
 <div class="legend"><span><i class="swatch" style="background:#f97316"></i>BT</span><span><i class="swatch" style="background:#94a3b8"></i>ET</span><span><i class="swatch" style="background:#3b82f6"></i>RoR</span></div>
-<canvas class="curve-canvas" id="live-chart" aria-label="即時 BT、ET、RoR 雙軸圖表"></canvas>
+<div class="plot"><canvas class="curve-canvas" id="live-chart" aria-label="即時 BT、ET、RoR 雙軸圖表"></canvas><span hidden id="cursorLine"></span></div>
+<output id="probe">點按或左右拖曳查詢曲線</output>
 <div class="triplet" id="ratios" aria-label="三段比例與時間">
 <div><small>入豆至轉黃</small><b id="aRatio">A -</b></div>
 <div><small>轉黃至一爆</small><b id="bRatio">B -</b></div>
@@ -88,7 +93,7 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 <button id="connect" class="primary">連接烘豆機</button><button id="disconnect" disabled>中斷連線</button>
 <button id="batch" disabled>手動入豆</button>
 <button id="reset-curve">重置曲線與反應量</button>
-<p class="small">自動辨識入豆與下豆，手動備援只影響本頁。轉黃與一爆只記在本頁，再按一次可撤銷。三段比例依目前總時間計算，下豆後固定。斷線後請重連同一台，重新整理會清除紀錄。</p>
+<p class="small">自動辨識入豆與下豆，手動備援只影響本頁。轉黃與一爆只記在本頁，每鍋各限一次，標記後無法撤銷。三段比例依目前總時間計算，下豆後固定。斷線後請重連同一台，重新整理會清除紀錄。</p>
 <details><summary>曲線與反應量</summary>
 <label>RoR 回歸視窗 <input id="ror-window" type="number" min="2" max="300" value="30"> 秒</label>
 <p id="ror-status"></p>
@@ -115,7 +120,7 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 <button type="button" id="copy" style="padding:9px 12px;border-radius:8px;border:1px solid #c6cfd3;background:white;font:inherit;font-size:14px">複製診斷摘要</button>
 </details>
 <p class="small">溫度解析依據：<a href="https://github.com/artisan-roaster-scope/artisan/blob/master/src/artisanlib/orbiter.py" target="_blank" rel="noopener">Artisan Orbiter 通訊實作</a>。圖表沿用 <a href="https://github.com/jun787/Roasting-Curve" target="_blank" rel="noopener">Roasting-Curve</a> 的 BT／ET 雙軸與 RoR 回歸邏輯。沒有有效封包時不顯示推測溫度。</p>
-<small>OB-1 Pro · V4.2.0 · 唯讀監測</small></dialog></main>
+<small>OB-1 Pro · V4.3.0 · 唯讀監測</small></dialog></main>
 <script>
 // Independent decoder for the documented Orbiter wire format as observed in Artisan.
 // Source: https://github.com/artisan-roaster-scope/artisan/blob/master/src/artisanlib/orbiter.py
@@ -282,6 +287,7 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
       ctx.fillText(label,x+(ctx.textAlign==='right'?-4:4),m.top+(label==='Y'?18:3));
     }
     ctx.restore();
+    return {left:m.left,top:m.top,w,h,duration,mapX};
   }
   root.LiveCurve={LiveHistory,computeRoR,scaleFor,drawChart,timeLabel};
   if(typeof module!=='undefined')module.exports=root.LiveCurve;
@@ -310,7 +316,7 @@ const liveHistory=new LiveCurve.LiveHistory();
 let rorWindow=30,curveTimer=null,curveFresh=false;
 try{const saved=Number(localStorage.getItem('roast.rorWindowSeconds'));if(Number.isInteger(saved)&&saved>=2&&saved<=300)rorWindow=saved;}catch{}
 $('ror-window').value=rorWindow;
-// V4.2.0 · observation is independent of the temperature decoder.
+// V4.3.0 · observation is independent of the temperature decoder.
 const panel=$('panel');
 $('menu').onclick=()=>panel.showModal();
 $('close').onclick=()=>panel.close();
@@ -324,7 +330,7 @@ function record(source,key,hex){
   $('exports').disabled=false;
 }
 function snapshot(){
-  return JSON.stringify({version:'4.2.0',columns:['utc','elapsed_ms','source','characteristic@service','hex'],rows:capture.slice(cursor).concat(capture.slice(0,cursor))});
+  return JSON.stringify({version:'4.3.0',columns:['utc','elapsed_ms','source','characteristic@service','hex'],rows:capture.slice(cursor).concat(capture.slice(0,cursor))});
 }
 function showRaw(text,message){
   const box=$('raw');
@@ -454,11 +460,11 @@ function showBatch(){
   const ok=connected&&curveFresh&&Date.now()-lastBT<=4000;
   $('batch').disabled=!live&&!ok;
   $('batch').textContent=live?'手動下豆':'手動入豆';
-  $('fc').disabled=!live||!ok||elapsed()<=0;
-  $('yellow').disabled=$('fc').disabled||(fc!==null&&yellow===null);
+  $('fc').disabled=!live||!ok||elapsed()<=0||fc!==null;
+  $('yellow').disabled=$('fc').disabled||yellow!==null;
   if(yellow!==null&&elapsed()<=yellow)$('fc').disabled=true;
-  $('yellow').textContent=yellow===null?'標記轉黃':'撤銷轉黃';
-  $('fc').textContent=fc===null?'標記一爆':'撤銷一爆';
+  $('yellow').textContent=yellow===null?'標記轉黃':'已標記轉黃';
+  $('fc').textContent=fc===null?'標記一爆':'已標記一爆';
   $('dtr').textContent=fc===null||!elapsed()?'--':((elapsed()-fc)*100/elapsed()).toFixed(1);
   const phase=done?'本鍋已結束':!live?(ok?'等待入豆':'等待豆溫資料'):!ok?'資料中斷':partial?'中途連線':r.first>=0?'反應量累積中':r.tp>=0?'等待 100°C':'等待回溫點';
   $('phase').textContent=phase+(r.gap?' · 資料不完整':'');
@@ -474,7 +480,7 @@ function updateBatch(samples){
   showBatch();
 }
 function begin(auto,second=0){
-  liveHistory.reset();freshBatch();mode='live';machine=auto;
+  closeProbe();liveHistory.reset();freshBatch();mode='live';machine=auto;
   yellowSample=fcSample=null;yellow=fc=null;partial=second>0;interrupted=false;
   if(auto)liveHistory.first=0;
   record(auto?(partial?'auto-join':'auto-charge'):'local-charge',String(second),'');
@@ -484,20 +490,18 @@ function finish(source){
 }
 $('yellow').onclick=()=>{
   if(mode!=='live'||!connected||!curveFresh||Date.now()-lastBT>4000||elapsed()<=0)return;
-  if(yellow===null&&fc!==null)return;
-  if(yellow!==null&&!confirm('撤銷轉黃標記？'))return;
-  yellowSample=yellow===null?liveHistory.samples.at(-1):null;
+  if(yellow!==null||fc!==null)return;
+  yellowSample=liveHistory.samples.at(-1);
   yellow=yellowSample?.t??null;
-  record(yellow===null?'local-yellow-undo':'local-yellow',String(elapsed()),'');
+  record('local-yellow',String(elapsed()),'');
   renderCurve();
 };
 $('fc').onclick=()=>{
   if(mode!=='live'||!connected||!curveFresh||Date.now()-lastBT>4000||elapsed()<=0)return;
-  if(fc===null&&yellow!==null&&elapsed()<=yellow)return;
-  if(fc!==null&&!confirm('撤銷一爆標記？'))return;
-  fcSample=fc===null?liveHistory.samples.at(-1):null;
+  if(fc!==null||(yellow!==null&&elapsed()<=yellow))return;
+  fcSample=liveHistory.samples.at(-1);
   fc=fcSample?.t??null;
-  record(fc===null?'local-fc-undo':'local-fc',String(elapsed()),'');
+  record('local-fc',String(elapsed()),'');
   renderCurve();
 };
 $('batch').onclick=()=>{
@@ -525,6 +529,49 @@ function acceptSample(t){
   interrupted=false;
 }
 
+const chart=$('live-chart'), probe=$('probe'), guide=$('cursorLine');
+const hint=probe.textContent;
+let plot=null, pointer=null, selected=null, plottedRoR=[];
+function closeProbe(){
+  pointer=selected=null;
+  guide.hidden=true;
+  probe.textContent=hint;
+}
+function showProbe(){
+  const p=liveHistory.samples[selected];
+  if(!plot||!p)return;
+  const events=[];
+  if(selected===heat.tp)events.push('回溫點');
+  if(p.t===yellow)events.push('轉黃');
+  if(p.t===fc)events.push('一爆');
+  const fmt=(v,u)=>Number.isFinite(v)?v.toFixed(1)+u:'—';
+  probe.textContent=[LiveCurve.timeLabel(p.t),...events,'BT '+fmt(p.bt,'°C'),'ET '+fmt(p.et,'°C'),'RoR '+fmt(plottedRoR[selected],'°C/分')].join(' · ');
+  Object.assign(guide.style,{left:plot.mapX(p.t)+'px',top:plot.top+'px',height:plot.h+'px'});
+  guide.hidden=false;
+}
+function inspectPoint(e){
+  const a=liveHistory.samples;
+  if(!plot||!a.length)return;
+  const t=(e.clientX-chart.getBoundingClientRect().left-plot.left)*plot.duration/plot.w;
+  let lo=0,hi=a.length-1;
+  while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(a[mid].t<t)lo=mid+1;
+    else hi=mid;
+  }
+  selected=lo>0&&t-a[lo-1].t<a[lo].t-t?lo-1:lo;
+  showProbe();
+}
+chart.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  pointer=e.pointerId;
+  chart.setPointerCapture(pointer);
+  inspectPoint(e);
+};
+chart.onpointermove=e=>{if(pointer===e.pointerId)inspectPoint(e)};
+chart.onlostpointercapture=()=>{pointer=null};
+chart.onpointercancel=closeProbe;
+document.addEventListener('pointerdown',e=>{if(e.target!==chart&&selected!==null)closeProbe()});
 function scheduleCurve(){
   if(curveTimer!==null)return;
   curveTimer=setTimeout(()=>{curveTimer=null;renderCurve();},200);
@@ -539,12 +586,14 @@ function renderCurve(){
   else if(!curveFresh)$('ror-status').textContent=n>=0?'資料未即時更新':'等待溫度資料';
   else if(!Number.isFinite(v))$('ror-status').textContent='累積溫度樣本中';
   else $('ror-status').textContent=span<rorWindow-1.5?'部分視窗 · '+span.toFixed(0)+'/'+rorWindow+' 秒':rorWindow+' 秒線性回歸';
-  LiveCurve.drawChart($('live-chart'),samples,values,fc,yellow);
+  plottedRoR=values;
+  plot=LiveCurve.drawChart(chart,samples,values,fc,yellow);
   try{updateBatch(samples);}catch(e){console.warn(e);$('phase').textContent='反應量計算暫停';}
+  if(selected!==null)showProbe();
 }
 function resetCurve(){
   mode="idle";yellowSample=fcSample=null;yellow=fc=null;machine=false;partial=false;interrupted=false;lastState=null;freshBatch();lastBT=0;
-  liveHistory.reset();curveFresh=false;
+  closeProbe();liveHistory.reset();curveFresh=false;
   renderCurve();
 }
 $('reset-curve').addEventListener('click',()=>{if(!liveHistory.samples.length||confirm('清除目前曲線與反應量？')){resetCurve();record('local-reset','','');panel.close();}});
