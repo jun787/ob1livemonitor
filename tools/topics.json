@@ -1,0 +1,15 @@
+{
+"OB-1 Pro 即時烘焙監測器":["connect","onTemperature","renderCurve"],
+"專案目的":["connect","computeRoR","drawChart"],
+"使用說明":["connect","begin","inspectPoint","showProbe","showEvents","finish"],
+"讀懂監測數據":["advance","computeRoR","showBatch","showEvents","updateBatch"],
+"保存紀錄與排除問題":["record","snapshot","showRaw","prepareExport","copyText","onLost"],
+"架構與資料流":["handleBytes","OrbiterDecoder","onTemperature","acceptSample","LiveHistory","computeRoR","advance","renderCurve","showEvents","syncVisibility"],
+"BLE 連線（重要：先保持既有可用邏輯）":["connect","normalizeUUID","safeReadLoop","handleBytes","clearReadings","cleanup","resetSession"],
+"Orbiter 一般狀態封包（依 Artisan 實作與實機 CSV 比對）":["OrbiterDecoder","handleBytes","onTemperature"],
+"曲線與 RoR":["LiveHistory","acceptSample","computeRoR","scaleFor","drawChart","renderCurve"],
+"螢幕常亮":["request","retry","syncVisibility"],
+"開發與部署":[],
+"給 Codex 的開發規則與驗收":["OrbiterDecoder","computeRoR","connect","cleanup","resetCurve","syncVisibility"],
+"參考":["OrbiterDecoder","drawChart","computeRoR"]
+}

@@ -1,0 +1,3 @@
+.graphify-env/
+graphify-out/*
+!graphify-out/graph.json

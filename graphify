@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+export UV_CACHE_DIR="$PWD/.graphify-env/cache"
+export PYTHONHASHSEED=0
+if [ "${1:-}" = update ]; then
+    exec uv run --script tools/knowledge.py
+fi
+exec uv run --script tools/knowledge.py "$@"
