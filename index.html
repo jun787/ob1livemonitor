@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OB-1 Pro · 烘焙監測</title>
+<title>反應量 · OB-1 Pro · 烘焙監測</title>
 <meta name="version" content="4.3.0">
 <style>
 *{box-sizing:border-box}
@@ -55,11 +55,45 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 #cursorLine{position:absolute;pointer-events:none;border-left:1px dashed #175f5a}
 #probe{display:block;text-align:center;font:500 12px/1.6 system-ui;font-variant-numeric:tabular-nums;color:#175f5a;min-height:3.2em}
 </style>
-</head>
+<style>:root{--bg:#ffffff;--plot:#f6f7f8;--fg:#111517;--sub:#535c60;--accent:#111618;--on:#ffffff;--bt:#a74019;--et:#49565c;--ror:#235a9f;}@media(prefers-color-scheme:dark){:root{--bg:#0d1113;--plot:#151a1d;--fg:#f7f8f8;--sub:#b3bcbf;--accent:#f3f5f5;--on:#101416;--bt:#ffa47c;--et:#b4bfc4;--ror:#94bfff;}}
+:root{color-scheme:light dark;--gold:#815300;--sun:#ffe4a4;--r:8px;--line:color-mix(in srgb,var(--fg) 21%,var(--plot));--faint:color-mix(in srgb,var(--fg) 9%,var(--plot))}
+@media(prefers-color-scheme:dark){:root{--gold:#ffda86;--sun:#503b15}}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:740px;display:flex;flex-direction:column;gap:9px;padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{min-height:48px;gap:7px;border-bottom:1px solid var(--line)}h1{letter-spacing:-.5px;font-size:19px}
+#badge{font-weight:600}#badge.on:before{background:var(--accent)}
+small,.small,.label,#phase,.legend,#status:not(:empty){color:var(--sub);font-size:12px}#status:not(:empty){margin:0}#status.warning:not(:empty){background:var(--sun);color:var(--gold)}
+.clock{display:flex;align-items:center;justify-content:space-between;gap:8px}#elapsed{font-size:32px;letter-spacing:-1px;font-weight:650;line-height:1.12}#phase{margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:none;border:0;border-radius:0;gap:0;overflow:visible}
+.cell{background:none;padding:8px 0;--ink:var(--fg)!important}.cell:nth-child(1){--ink:var(--bt)!important}.cell:nth-child(2){--ink:var(--et)!important}.cell:nth-child(5){--ink:var(--ror)!important;grid-area:1/3}
+.label{gap:4px;flex-wrap:wrap}.label b{letter-spacing:0}.value,#ctri{font-size:clamp(19px,5.8vw,32px);font-weight:650;letter-spacing:-.6px;overflow-wrap:anywhere}
+.value small{margin-left:2px;white-space:nowrap;font-size:11px}.cell:nth-child(3) .label,.cell:nth-child(6) .label{gap:3px}
+.machine{margin:0!important;padding:8px 0;border-block:1px solid var(--line);font-size:13px;color:var(--sub)}.machine b{color:var(--fg);margin-left:5px}
+.chart{padding:9px 0 0;border:none;border-radius:var(--r);background:var(--plot);position:relative}
+.chart-top{padding:0 10px}h2,#chart-ror{font-size:14px}#chart-ror{color:var(--ror)}
+.legend{margin:5px 0 0}.swatch{width:16px}canvas{height:clamp(175px,24svh,330px)}
+#probe{color:var(--accent);padding:4px;min-height:26px;overflow-wrap:anywhere}#cursorLine{border-color:var(--accent)}
+.triplet,#ratios{font-size:12px;margin:0;color:var(--sub);padding:9px 0;border-color:var(--line)}.triplet b{color:var(--fg);margin-top:3px;overflow-wrap:anywhere}.triplet>div+div,details{border-color:var(--line)}
+.actions{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,740px);background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));margin:0;z-index:2}
+button,input,textarea,dialog,#copy{background:var(--plot)!important;color:var(--fg);border-color:var(--line)!important;border-radius:var(--r)}
+button.plain{background:transparent!important}button.primary{background:var(--accent)!important;color:var(--on)}#yellow{background:var(--sun)!important;color:var(--gold)}
+.actions button{min-height:50px;letter-spacing:.04em;font-weight:700}button:disabled{opacity:.62}button:active:enabled{filter:brightness(.85)}
+dialog{line-height:1.6;max-height:88svh}dialog::backdrop{background:#0008}dialog button:not(.plain){min-height:48px}#reset-curve{margin-top:14px;color:var(--bt)}
+a{color:var(--accent)}:focus-visible{outline:3px solid var(--ror);outline-offset:2px}
+@media(max-width:365px){.label{font-size:11px}.value small{font-size:10px}.triplet,.triplet small{font-size:11px}.grid{column-gap:3px}}
+@media(min-width:750px){main{gap:14px}canvas{height:340px}}
+
+:root{--r:10px;--sun:#f5f0e4;--gold:#775009}@media(prefers-color-scheme:dark){:root{--sun:#2d2921;--gold:#f2cf89}.grid .cell:is(:nth-child(3),:nth-child(4)){background:#21272a;--ink:var(--fg)!important;border-color:#454c50}.grid .highlight :is(.label,small){color:var(--sub)}}.grid{grid-template-columns:repeat(6,1fr);text-align:center}.label{justify-content:center}.cell{grid-column:span 2}
+.cell:nth-child(3),.cell:nth-child(4){grid-row:1;grid-column:span 3;background:var(--accent);--ink:var(--on)!important;padding:14px 0}
+.cell:nth-child(3){border-radius:var(--r) 0 0 var(--r)}.cell:nth-child(4){border-radius:0 var(--r) var(--r) 0;border-left:1px solid var(--on)}
+.highlight .label,.highlight small{color:var(--on)}.highlight .value,#ctri{font-size:clamp(23px,7.6vw,38px)}.cell:nth-child(5){grid-area:2/5/3/7}
+.cell:nth-child(6){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:4px 10px;border-block:1px solid var(--line)}
+.machine{border:0;padding:0}.chart{padding:10px 4px 0}.events{order:5}
+</style></head>
 <body><main>
 <header><button class="plain" id="menu" aria-label="開啟選單" aria-haspopup="dialog"><svg width="23" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3H21M2 10H21M2 17H21"/></svg></button>
 <h1>OB-1 Pro</h1><small data-version></small><span id="badge">未連線</span></header>
-<div id="status" role="status">從左上角選單連接烘豆機</div>
+<div id="status" role="status">開啟左上選單連接烘豆機</div>
 <section class="grid" aria-label="烘焙讀數">
 <div class="cell " style="--ink:#cb5514"><div class="label"><b>BT</b>豆溫</div><div class="value"><span id="bt">--</span><small>°C</small></div></div>
 <div class="cell " style="--ink:#536780"><div class="label"><b>ET</b>環境溫</div><div class="value"><span id="et">--</span><small>°C</small></div></div>
@@ -68,18 +102,18 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 <div class="cell " style="--ink:#2163cc"><div class="label"><b>RoR</b>升溫率</div><div class="value"><span id="live-ror">--</span><small>°C/分</small></div></div>
 <div class="cell " style="--ink:#536780"><div class="label"><b>DTR</b>發展時間比</div><div class="value"><span id="dtr">--</span><small>%</small></div></div>
 </section>
-<div style="display:flex;justify-content:space-around;margin-top:12px;font-variant-numeric:tabular-nums">
+<div class="machine" style="display:flex;justify-content:space-around;margin-top:12px;font-variant-numeric:tabular-nums">
 <span>火力 <b id="power">--</b></span><span>風門 <b id="fan">--</b></span><span>轉速 <b id="drum">--</b></span></div>
-<span id="phase" role="status">等待豆溫資料</span>
-<div class="triplet" aria-label="事件時間與豆溫">
+<div class="clock"><span id="elapsed">00:00</span><span id="phase" role="status">等待豆溫資料</span></div>
+<div class="triplet events" aria-label="事件時間與豆溫">
 <div>回溫點<b id="tpPoint">-</b></div>
 <div>黃點<b id="yellowPoint">-</b></div>
 <div>一爆點<b id="fcPoint">-</b></div>
 </div>
 <div class="row actions"><button id="yellow" disabled>標記轉黃</button><button class="primary" id="fc" disabled>標記一爆</button></div>
 <section class="chart" aria-label="即時烘焙曲線">
-<div class="chart-top"><h2>即時烘焙曲線</h2><span id="chart-ror">RoR --</span><span id="elapsed">00:00</span></div>
-<div class="legend"><span><i class="swatch" style="background:#f97316"></i>BT</span><span><i class="swatch" style="background:#94a3b8"></i>ET</span><span><i class="swatch" style="background:#3b82f6"></i>RoR</span></div>
+<div class="chart-top"><h2>烘焙曲線</h2><span id="chart-ror">RoR --</span></div>
+<div class="legend"><span><i class="swatch" style="background:var(--bt)"></i>BT</span><span><i class="swatch" style="background:var(--et)"></i>ET</span><span><i class="swatch" style="background:var(--ror)"></i>RoR</span></div>
 <div class="plot"><canvas class="curve-canvas" id="live-chart" aria-label="即時 BT、ET、RoR 雙軸圖表"></canvas><span hidden id="cursorLine"></span></div>
 <output id="probe">點按或左右拖曳查詢曲線</output>
 <div class="triplet" id="ratios" aria-label="三段比例與時間">
@@ -173,7 +207,7 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
 (function(root){
   'use strict';
   const MAX_GAP=4;
-  const colors={bt:'#f97316',et:'#94a3b8',ror:'#3b82f6'};
+  
   const isTemp=n=>Number.isFinite(n)&&n!==-1;
   const timeLabel=seconds=>{
     const t=Math.max(0,Math.floor(seconds));
@@ -233,6 +267,8 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
     return {rightMax,tempMax:rightMax*10,duration};
   }
   function drawChart(canvas,samples,series,fc=null,yellow=null) {
+    const style=getComputedStyle(canvas),tone=k=>style.getPropertyValue('--'+k).trim();
+    const colors={bt:tone('bt'),et:tone('et'),ror:tone('ror')};
     const rect=canvas.getBoundingClientRect();
     const width=Math.max(1,Math.round(rect.width)),height=Math.max(1,Math.round(rect.height));
     if(width<60||height<60)return;
@@ -240,24 +276,24 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
     if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
     const ctx=canvas.getContext('2d');if(!ctx)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,width,height);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+    ctx.clearRect(0,0,width,height);ctx.fillStyle=tone('plot');ctx.fillRect(0,0,width,height);
     const m={left:38,right:35,top:22,bottom:33};
     const w=width-m.left-m.right,h=height-m.top-m.bottom;
     const {rightMax,tempMax,duration}=scaleFor(samples,series);
     const mapX=t=>m.left+t/duration*w, mapTempY=v=>m.top+h-(v/tempMax)*h,mapRorY=v=>mapTempY(v*10);
     const line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
-    ctx.font='11px system-ui,-apple-system,sans-serif';ctx.fillStyle='#526067';
+    ctx.font='11px system-ui,-apple-system,sans-serif';ctx.fillStyle=tone('sub');
     ctx.textBaseline='middle';ctx.textAlign='right';
     for(let v=0;v<=tempMax;v+=10){
-      const y=mapTempY(v);ctx.strokeStyle=v%50===0?'#dce2e5':'#edf0f2';ctx.lineWidth=0.7;ctx.setLineDash(v%50===0?[]:[2,3]);line(m.left,y,width-m.right,y);
-      if(v%50===0){ctx.fillStyle='#526067';ctx.fillText(String(v),m.left-5,y);ctx.textAlign='left';ctx.fillStyle='#2563eb';ctx.fillText(String(v/10),width-m.right+5,y);ctx.textAlign='right';}
+      const y=mapTempY(v);ctx.strokeStyle=v%50===0?tone('line'):tone('faint');ctx.lineWidth=0.7;ctx.setLineDash(v%50===0?[]:[2,3]);line(m.left,y,width-m.right,y);
+      if(v%50===0){ctx.fillStyle=tone('sub');ctx.fillText(String(v),m.left-5,y);ctx.textAlign='left';ctx.fillStyle=tone('ror');ctx.fillText(String(v/10),width-m.right+5,y);ctx.textAlign='right';}
     }
-    ctx.setLineDash([]);ctx.strokeStyle='#dce2e5';ctx.fillStyle='#526067';ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.setLineDash([]);ctx.strokeStyle=tone('line');ctx.fillStyle=tone('sub');ctx.textAlign='center';ctx.textBaseline='top';
     const step=niceTimeStep(duration,width<430?4:8);
     for(let t=0;t<=duration;t+=step){const x=mapX(t);line(x,m.top,x,height-m.bottom);ctx.fillText(timeLabel(t),x,height-m.bottom+7);}
-    ctx.strokeStyle='#8a99a2';ctx.lineWidth=1;line(m.left,m.top,m.left,height-m.bottom);line(m.left,height-m.bottom,width-m.right,height-m.bottom);
-    ctx.font='11px system-ui,-apple-system,sans-serif';ctx.textAlign='left';ctx.fillStyle='#526067';ctx.fillText('°C',m.left-26,1);
-    ctx.textAlign='right';ctx.fillStyle='#2563eb';ctx.fillText('°C/分',width-4,1);
+    ctx.strokeStyle=tone('sub');ctx.lineWidth=1;line(m.left,m.top,m.left,height-m.bottom);line(m.left,height-m.bottom,width-m.right,height-m.bottom);
+    ctx.font='11px system-ui,-apple-system,sans-serif';ctx.textAlign='left';ctx.fillStyle=tone('sub');ctx.fillText('°C',m.left-26,1);
+    ctx.textAlign='right';ctx.fillStyle=tone('ror');ctx.fillText('°C/分',width-4,1);
     ctx.save();ctx.beginPath();ctx.rect(m.left,m.top,w,h);ctx.clip();
     function drawSeries(data,mapY,color){
       ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';
@@ -278,7 +314,7 @@ a{color:#12675e}#phase{overflow-wrap:anywhere}
     drawSeries(samples.map(s=>s.bt),mapTempY,colors.bt);
     drawSeries(samples.map(s=>s.et),mapTempY,colors.et);
     drawSeries(series.map(v=>Number.isFinite(v)&&v>=0?v:null),mapRorY,colors.ror);
-    for(const [time,label,color] of [[yellow,'Y','#a76e00'],[fc,'FC','#175f5a']]){
+    for(const [time,label,color] of [[yellow,'Y',tone('gold')],[fc,'FC',tone('accent')]]){
       if(time===null)continue;
       const x=mapX(time);
       ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=1;ctx.setLineDash([4,3]);
@@ -606,7 +642,7 @@ $('ror-window').addEventListener('change',()=>{
   $('ror-window').value=rorWindow;renderCurve();
 });
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>scheduleCurve()).observe($('live-chart'));
-window.addEventListener('resize',scheduleCurve);
+window.addEventListener('resize',scheduleCurve);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',scheduleCurve);
 function log(text) {
   const line=new Date().toLocaleTimeString('zh-TW',{hour12:false})+' '+text;
   trace.push(line);
