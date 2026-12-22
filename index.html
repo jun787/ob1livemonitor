@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>反應量 · OB-1 Pro · 烘焙監測</title>
-<meta name="version" content="4.3.0">
+<meta name="version" content="1.0">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5f4;color:#182e31;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -89,6 +89,44 @@ a{color:var(--accent)}:focus-visible{outline:3px solid var(--ror);outline-offset
 .highlight .label,.highlight small{color:var(--on)}.highlight .value,#ctri{font-size:clamp(23px,7.6vw,38px)}.cell:nth-child(5){grid-area:2/5/3/7}
 .cell:nth-child(6){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:4px 10px;border-block:1px solid var(--line)}
 .machine{border:0;padding:0}.chart{padding:10px 4px 0}.events{order:5}
+</style><style>
+#analysis{order:6;margin:0;min-width:0;padding-bottom:18px;font-size:14px;overflow-wrap:anywhere}
+#analysis summary{font-size:16px;min-height:48px}
+#analysis .hint,#analysis .chart-header{color:var(--sub);font-size:13px;line-height:1.6}
+#analysis .batch-buttons:not(:empty){display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#analysis .batch-buttons button{font-size:13px;min-height:44px;padding:8px 10px;max-width:100%;font-variant-numeric:tabular-nums}
+#analysis .batch-buttons button[aria-pressed=true]{background:var(--accent)!important;color:var(--on);border-color:var(--accent)!important}
+#base-label{font-weight:600;margin-top:16px}
+#analysis input{padding:8px;width:100%;min-height:44px;background:var(--plot);color:var(--fg);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px}
+#params{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}
+#params label{min-width:0;color:var(--sub)}
+#error{color:var(--bt)}
+#analysis .scroll{overflow:auto;max-width:100%}
+#analysis table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+#analysis :is(th,td){padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+#analysis :is(th,td):first-child{position:sticky;left:0;background:var(--bg);text-align:left}
+#analysis td small,#analysis svg{display:block}
+#analysis svg{width:100%;max-height:280px}
+#analysis .metrics,#analysis .chart-header,#analysis .bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#analysis .metrics{flex-wrap:wrap;background:var(--plot);padding:12px;border-radius:10px}
+#analysis strong{display:block;font-size:18px}
+#analysis .stack{height:14px;display:flex;background:var(--faint);border-radius:4px;overflow:hidden;margin:8px 0}
+#analysis .bar .stack{flex:1;height:10px}
+#analysis h4{margin:22px 0 8px}
+#analysis :focus-visible{scroll-margin-bottom:100px}
+main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+#live-chart{height:min(clamp(175px,24svh,330px),var(--available,330px))}
+@media(max-height:790px) and (orientation:portrait){
+ main{gap:5px}.grid .cell{padding-block:5px}.grid .highlight:nth-child(n){padding-block:9px}
+ .triplet,#ratios{padding-block:5px}.machine{padding-block:3px}
+}
+@media(max-height:680px) and (orientation:portrait){
+ main{gap:3px}.grid .cell{padding-block:2px}.grid .highlight:nth-child(n){padding-block:5px}
+ .triplet,#ratios{padding-block:3px}.chart{padding-top:3px}.legend{margin:0}
+ .actions{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+ #elapsed{font-size:25px}.machine{padding-block:0}
+}
+main{min-height:calc(100dvh + 54px + env(safe-area-inset-top))}
 </style></head>
 <body><main>
 <header><button class="plain" id="menu" aria-label="開啟選單" aria-haspopup="dialog"><svg width="23" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3H21M2 10H21M2 17H21"/></svg></button>
@@ -122,6 +160,24 @@ a{color:var(--accent)}:focus-visible{outline:3px solid var(--ror);outline-offset
 <div><small>一爆後</small><b id="cRatio">C -</b></div>
 </div>
 </section>
+<details class="card" id="analysis">
+      <summary>累積熱反應分析</summary>
+      <p class="hint">本頁保留最近 10 鍋，重新整理即清除。進階設定只套用於下方分析。<br>CTRI 為基準溫度下的等效反應秒數，不代表實際化合物生成量、熟度或品質，亦不預測風味。</p>
+      <details>
+        <summary>進階設定</summary>
+        <div id="params"></div>
+        <button id="reset" class="button ghost">恢復預設值</button>
+        <div id="error" role="alert"></div>
+      </details>
+      <div id="switch" class="batch-buttons" role="group" aria-label="分析模式與鍋次"></div>
+      <div id="reference" hidden>
+        <div id="base-label">比較基準</div>
+        <div id="base" class="batch-buttons" role="group" aria-labelledby="base-label"></div>
+      </div>
+      <p class="hint" id="definition"></p>
+      <div id="results"></div>
+    </details>
+
 <dialog id="panel" aria-label="監測選單">
 <div class="row"><h2>監測選單</h2><button id="close" class="plain" aria-label="關閉">×</button></div>
 <button id="connect" class="primary">連接烘豆機</button><button id="disconnect" disabled>中斷連線</button>
@@ -525,6 +581,7 @@ function begin(auto,second=0){
   record(auto?(partial?'auto-join':'auto-charge'):'local-charge',String(second),'');
 }
 function finish(source){
+  endSource=source;
   renderCurve();mode='done';record(source,String(elapsed()),'');renderCurve();
 }
 $('yellow').onclick=()=>{
@@ -629,6 +686,7 @@ function renderCurve(){
   plot=LiveCurve.drawChart(chart,samples,values,fc,yellow);
   try{updateBatch(samples);}catch(e){console.warn(e);$('phase').textContent='反應量計算暫停';}
   if(selected!==null)showProbe();
+  queueAnalysis();
 }
 function resetCurve(){
   mode="idle";yellowSample=fcSample=null;yellow=fc=null;machine=false;partial=false;interrupted=false;lastState=null;freshBatch();lastBT=0;
@@ -794,6 +852,290 @@ $('copy').onclick=()=>{
   $('raw').hidden=true;
   copyText(text,'診斷摘要').then(()=>$('result').scrollIntoView({block:'center'}));
 };
+// Adapted from jun787/Roasting-Curve thermal.js and analysis.js
+const Thermal = (() => {
+  const defaults = { ea: 100000, ref: 100, start: 100, cuts: [150,170,180,190,195] };
+
+  function validate({ ea, ref, start, cuts }) {
+    if (!Number.isFinite(ea) || ea <= 0) return 'Ea 必須為正數';
+    if (cuts.length !== 5 || ![ref,start,...cuts].every(x => Number.isFinite(x) && x > -273.15))
+      return '請填入高於絕對零度的有效溫度';
+    if (cuts.some((v,i) => v <= (i ? cuts[i-1] : start))) return '從 Ts 起，切割點須嚴格遞增';
+  }
+
+  function analyze({ points, live, partial, yellow, crack, source }, params = defaults) {
+    const error = validate(params);
+    if (error) return { error };
+    const { ea, ref, start, cuts } = params;
+    const warnings = [];
+    if(partial) return {error:'中途連線，無法確認回溫點。'};
+    const data=points, end=data.length-1;
+    if(end<2) return {error:'等待入豆與回溫點。'};
+    const drop=data[end];
+    const missing=i=>data[i].gap || !Number.isFinite(data[i].bt) || !Number.isFinite(data[i-1].bt) ||
+      data[i].t<=data[i-1].t || data[i].t-data[i-1].t>4;
+    if(data.some((p,i)=>i && missing(i))) warnings.push('資料不完整，缺失區間未計入');
+    let tp = 0;
+    while(tp<end){
+      if(missing(tp+1)) return {error:'回溫前資料不完整，無法分析。'};
+      if(data[tp+1].bt>data[tp].bt) break;
+      tp++;
+    }
+    if (!tp || tp === end || data[tp].bt >= data[0].bt) return { error: '無法確認初始回溫點' };
+    const first = data.findIndex((p,i) => i > tp && p.bt >= start);
+    if (first < 0 || first >= end) return { error: '尚無達到 Ts 的有效區間' };
+
+    const bucket = low => ({ low, seconds: 0, q: 0 });
+    const bins = [start,...cuts].map(bucket);
+    const detail = new Map();
+    const records = [];
+    let seconds = 0, skipped = 0, ctri = 0;
+    for (let i=first; i<end; i++) {
+      if(missing(i+1)) continue;
+      const { t,bt } = data[i];
+      const dt = data[i+1].t-t;
+      if (bt < start) {
+        skipped += dt;
+        records.push({ t,bt,dt,excluded:true });
+        continue;
+      }
+      const k = Math.exp(ea/8.314462618 * (1/(ref+273.15)-1/(bt+273.15)));
+      const q = k*dt;
+      ctri += q;
+      if (!(q > 0) || !Number.isFinite(ctri)) return { error: '參數超出可計算範圍' };
+      const index = cuts.filter(v => bt >= v).length;
+      const low = start + 5*Math.floor((bt-start)/5);
+      if (!detail.has(low)) detail.set(low,bucket(low));
+      for (const b of [bins[index],detail.get(low)]) {
+        b.seconds += dt;
+        b.q += q;
+      }
+      seconds += dt;
+      records.push({ t,bt,dt,k,q,index });
+    }
+    if(!ctri) return {error:"尚無有效反應量。"};
+    if (skipped) warnings.push('低於 Ts，已排除 ' + skipped + ' 秒');
+    const fine = [...detail.values()].sort((a,b) => a.low-b.low);
+    for (const b of [...bins,...fine]) {
+      b.share = b.q/ctri*100;
+      b.rate = b.seconds ? b.q/b.seconds : null;
+    }
+    const mid = bins[1].q+bins[2].q+bins[3].q;
+    const high = bins[4].q+bins[5].q;
+    const dev=crack ? drop.t-crack.t : null;
+    const cumulative = [];
+    let sum = 0;
+    const sorted = records.filter(p => !p.excluded).sort((a,b) => a.bt-b.bt);
+    for (const p of sorted) {
+      sum += p.q;
+      if (cumulative.at(-1)?.bt === p.bt) cumulative.at(-1).sum = sum;
+      else cumulative.push({ bt:p.bt,sum });
+    }
+    return { cumulative,records,bins,fine,seconds,ctri,mid,high,htr:high/ctri*100,rbi:mid ? high/mid : null,
+      warnings,tp:data[tp],yellow,crack,drop,dev,dtr:dev == null ? null : dev/drop.t*100,
+      source,live };
+  }
+  return { defaults,validate,analyze };
+})();
+
+function analysisPanel(batches) {
+  const $ = id => document.getElementById(id);
+  const colors = ['#93c5fd','#60a5fa','#a78bfa','#e8a9eb','#fbbf24','#fb923c'];
+  const fmt = (x,n=2) => Number.isFinite(x) ? x.toLocaleString('en-US',{maximumFractionDigits:n}) : 'N/A';
+  const pct = x => x == null ? 'N/A' : fmt(x)+'%';
+  const results = $('results');
+  let compare = 0;
+  const selected = [null,null];
+  let params = Thermal.defaults;
+  const fields = ['Ea · kJ/mol','Tref · °C','Ts · °C',...[1,2,3,4,5].map(i=>'Q'+i+' 上限 · °C')];
+  $('params').innerHTML = fields.map(f=>'<label>'+f+'<input type="number" step="any" inputmode="decimal"></label>').join('');
+  const inputs = [...$('params').querySelectorAll('input')];
+  function calculate(b) {
+    b.result = Thermal.analyze(b.raw,params);
+  }
+  function update() {
+    const [ea,ref,start,...cuts] = inputs.map(i=>i.valueAsNumber);
+    const next = {ea:ea*1000,ref,start,cuts};
+    const error = Thermal.validate(next);
+    $('error').textContent = error ? error+'，保留上次有效設定。' : '';
+    if (error) return;
+    params = next;
+    batches.forEach(calculate);
+    refresh();
+  }
+  $('params').oninput = update;
+  $('reset').onclick = () => {
+    const {ea,ref,start,cuts} = Thermal.defaults;
+    [ea/1000,ref,start,...cuts].forEach((v,i)=>inputs[i].value=v);
+    update();
+  };
+  // Keep buttons stable across live updates so touch and keyboard focus survive.
+  function syncButtons(group, items, baseline) {
+    const keys = new Set(items.map(b=>b?.id ?? 0));
+    for(const node of [...group.children]){
+      if(!keys.has(Number(node.value))) node.remove();
+    }
+    items.forEach((batch,index)=>{
+      const id=batch?.id ?? 0;
+      let button=group.children[index];
+      if(!button || Number(button.value)!==id){
+        button=document.createElement('button');
+        button.type='button';
+        button.value=id;
+        button.onclick=()=>{
+          compare=baseline || !id ? 1 : 0;
+          if(id) selected[compare]=id;
+          refresh();
+        };
+        group.insertBefore(button,group.children[index] || null);
+      }
+      const label=batch ? '#'+id+' '+batch.name : '批次比較';
+      if(button.textContent!==label) button.textContent=label;
+      const active=baseline ? selected[1]===id : compare ? !id : selected[0]===id;
+      button.setAttribute('aria-pressed',String(active));
+    });
+  }
+  function refresh() {
+    const valid = batches.filter(b=>!b.result.error);
+    const list = compare ? valid : batches;
+    for (const [i,items] of [batches,valid].entries()) {
+      if (!items.some(b=>b.id === selected[i])) selected[i] = items[0]?.id;
+    }
+    syncButtons($('switch'),batches.length ? [null,...batches] : [],false);
+    $('reference').hidden=!compare || !valid.length;
+    syncButtons($('base'),compare ? valid : [],true);
+    const focus = list.find(b=>b.id === selected[compare]);
+    const [a,,,h] = params.cuts;
+    $('definition').textContent = 'HTR 為 ≥ '+h+'°C 的反應量占比。RBI 為該反應量除以 '+a+'–'+h+'°C 的反應量。區間含下限、不含上限。';
+    const offsets=[...results.querySelectorAll('.scroll')].map(el=>el.scrollLeft);
+    const focused=results.contains(document.activeElement);
+    const open = results.querySelector('details')?.open;
+    results.innerHTML = !batches.length ? '等待入豆，回溫後開始分析。' :
+      compare ? comparison(valid,focus) : focus.result.error || individual(focus.result);
+    if (open && results.querySelector('details')) results.querySelector('details').open = true;
+    results.querySelectorAll('.scroll').forEach((el,i)=>el.scrollLeft=offsets[i]||0);
+    if(focused) results.querySelector('summary')?.focus({preventScroll:true});
+  }
+
+  function table(headers,rows) {
+    return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+
+      '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  }
+  function label(i) {
+    const low = i ? params.cuts[i-1] : params.start;
+    return '<b style="border-bottom:3px solid '+colors[i]+'">Q'+(i+1)+'</b> '+low+(i===5?' 以上':'–'+params.cuts[i]);
+  }
+  function stats(bins,fine=false) {
+    return table(['區間 °C','秒','反應量','占比','平均速率'],bins.map((b,i)=>[
+      fine ? b.low+'–'+(b.low+5) : label(i),fmt(b.seconds),fmt(b.q),pct(b.share),fmt(b.rate)
+    ]));
+  }
+  function bar(i,width) {
+    return '<span style="background:'+colors[i]+';width:'+width+'%"></span>';
+  }
+  function stack(r) {
+    return '<div class="stack">'+r.bins.map((b,i)=>bar(i,b.share)).join('')+'</div>';
+  }
+  function curve(r) {
+    const rows = r.cumulative;
+    const max = rows.at(-1).bt;
+    let path = 'M8 112';
+    for (const p of rows) {
+      const x = max === params.start ? 312 : 8+304*(p.bt-params.start)/(max-params.start);
+      path += ' H'+x+' V'+(112-104*p.sum/r.ctri);
+    }
+    return '<h4>累積反應量 · 按豆溫排序</h4>'+fmt(r.ctri)+' 秒'+
+      '<svg viewBox="0 0 320 120" role="img" aria-label="累積等效秒數"><path stroke="#475569" fill="none" d="M8 8H312 M8 60H312 M8 112H312"/><path stroke="var(--bt)" stroke-width="2" fill="none" d="'+path+'"/></svg>'+
+      '<div class="chart-header"><span>0 秒 · '+params.start+'°C</span><span>'+max+'°C</span></div>';
+  }
+  function individual(r) {
+    const peak = Math.max(...r.bins.map(b=>b.q));
+    const event = p => p ? LiveCurve.timeLabel(p.t)+' · '+p.bt+'°C' : 'N/A';
+    return '<p>'+(r.live?'烘焙中 · 暫計':'已下豆')+' '+r.warnings.join('｜')+'</p><div class="metrics">'+
+      [['CTRI · 秒',fmt(r.ctri)],['HTR',pct(r.htr)],['RBI',fmt(r.rbi,4)]].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')+
+      '</div><p>有效 '+fmt(r.seconds)+' 秒 · Q2–Q4 '+fmt(r.mid)+' · Q5–Q6 '+fmt(r.high)+'</p>'+
+      stats(r.bins)+'<h4>反應量 · 等效秒數</h4>'+r.bins.map((b,i)=>
+        '<div class="bar">Q'+(i+1)+'<div class="stack">'+bar(i,100*b.q/peak)+'</div>'+fmt(b.q)+'</div>').join('')+
+      '<h4>反應量占比 · Q1 至 Q6</h4>'+stack(r)+curve(r)+
+      '<details><summary>詳細數據</summary>'+table(['事件','時間與豆溫'],[
+        ['回溫點',event(r.tp)],['轉黃',event(r.yellow)],['一爆',event(r.crack)],[r.live?'目前':'下豆',event(r.drop)],
+        ['狀態',r.source],['總時間',fmt(r.drop.t)+' 秒'],['發展時間',r.dev == null?'N/A':LiveCurve.timeLabel(r.dev)],['DTR',pct(r.dtr)]
+      ])+'<h4>每 5°C · 有停留的區間</h4>'+stats(r.fine,true)+'</details>';
+  }
+
+  function difference(v,base,unit) {
+    const relative = unit === '%';
+    const n = unit ? 2 : 4;
+    const value = unit === '百分點' ? pct(v) : fmt(v,n);
+    const d = v == null || base == null || relative && !base ? null : relative ? (v-base)/base*100 : v-base;
+    return value+'<small>'+(d == null ? 'N/A' : (d>0?'+':'')+fmt(d,n)+unit)+'</small>';
+  }
+  function comparison(valid,focus) {
+    const notes = batches.map(b=>{
+      const msg = b.result.error || b.result.warnings.join('、');
+      return msg ? '<p>#'+b.id+' '+msg+'</p>' : '';
+    }).join('');
+    if (!focus) return notes || '等待有效批次';
+    const ref = focus.result;
+    const id = b => '#'+b.id+(b===focus?' 基準':'');
+    return notes+'<p>各欄下方為相對基準的差異</p>'+table(['批次','CTRI','HTR','RBI','有效秒數'],valid.map(b=>{
+      const r = b.result;
+      return [id(b),difference(r.ctri,ref.ctri,'%'),difference(r.htr,ref.htr,'百分點'),
+        difference(r.rbi,ref.rbi,''),difference(r.seconds,ref.seconds,'秒')];
+    }))+'<h4>反應量占比 · Q1 至 Q6</h4>'+valid.map(b=>id(b)+stack(b.result)).join('')+
+      ref.bins.map((base,i)=>'<h4>'+label(i)+' °C</h4>'+table(['批次','反應量','停留秒數','占比'],valid.map(b=>{
+        const v = b.result.bins[i];
+        return [id(b),difference(v.q,base.q,'%'),difference(v.seconds,base.seconds,'秒'),difference(v.share,base.share,'百分點')];
+      }))).join('');
+  }
+  $('reset').click();
+  return { calculate,refresh };
+}
+
+// Reserve the visible area above the fixed controls after the header scrolls away.
+const eventsRow=document.querySelector('.events'),controls=document.querySelector('.actions');
+function fitMonitor(){
+  const fixed=eventsRow.getBoundingClientRect().bottom-document.querySelector('header').getBoundingClientRect().bottom-chart.getBoundingClientRect().height;
+  const available=Math.floor(controls.getBoundingClientRect().top-fixed-4);
+  chart.style.setProperty('--available',Math.max(100,available)+'px');
+}
+if(window.ResizeObserver){
+  const layoutObserver=new ResizeObserver(fitMonitor);
+  document.querySelectorAll('main > :not(dialog):not(#analysis)').forEach(el=>layoutObserver.observe(el));
+}
+window.addEventListener('resize',fitMonitor);
+fitMonitor();
+
+// Keep the current and previous batches in page memory only.
+const batches=[], analysisView=analysisPanel(batches);
+let batchNumber=0,activeBatch=null,endSource='',analysisTimer;
+function syncAnalysis(){
+  clearTimeout(analysisTimer);analysisTimer=null;
+  if(mode==='idle'){
+    if(activeBatch) batches.splice(batches.indexOf(activeBatch),1);
+    activeBatch=null;
+  }else{
+    if(!activeBatch || activeBatch.raw.points!==liveHistory.samples){
+      activeBatch={id:++batchNumber};
+      batches.unshift(activeBatch);
+      if(batches.length>10)batches.pop();
+    }
+    const live=mode==='live';
+    const source=live?'烘焙中':endSource==='auto-end'?'自動下豆':'手動下豆';
+    activeBatch.name=source+' · '+LiveCurve.timeLabel(elapsed());
+    activeBatch.raw={points:liveHistory.samples,partial,live,source,yellow:yellowSample,crack:fcSample};
+    if(live && !$('analysis').open)return;
+    analysisView.calculate(activeBatch);
+  }
+  if($('analysis').open)analysisView.refresh();
+}
+$('analysis').addEventListener('toggle',()=>{if($('analysis').open)syncAnalysis()});
+function queueAnalysis(){
+  if(mode!=='live'){syncAnalysis();return;}
+  if($('analysis').open && !analysisTimer)
+    analysisTimer=setTimeout(()=>{analysisTimer=null;syncAnalysis()},400);
+}
+
 render();renderCurve();
 if(!navigator.bluetooth?.requestDevice)status('未偵測到 Web Bluetooth，請在 Bluefy 中開啟。','warning');
 
