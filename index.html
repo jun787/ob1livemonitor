@@ -315,7 +315,7 @@ main{min-height:calc(100dvh + 54px + env(safe-area-inset-top))}
   function scaleFor(samples,series) {
     let maxTemp=250,maxRor=25;
     for(const s of samples){if(isTemp(s.bt))maxTemp=Math.max(maxTemp,s.bt+10);if(isTemp(s.et))maxTemp=Math.max(maxTemp,s.et+10);}
-    for(const v of series){if(Number.isFinite(v)&&v>=0&&v<200)maxRor=Math.max(maxRor,v);}
+    for(const v of series){if(Number.isFinite(v)&&v>0&&v<200)maxRor=Math.max(maxRor,v);}
     // 10 °C left = 1 °C/min right, from the original plotting logic. Extend if needed to avoid clipped temperatures.
     const rightMax=Math.max(30,Math.min(60,Math.ceil((maxRor+5)/5)*5),Math.ceil(maxTemp/50)*5);
     const last=samples.length?samples[samples.length-1].t:0;
@@ -369,7 +369,7 @@ main{min-height:calc(100dvh + 54px + env(safe-area-inset-top))}
     }
     drawSeries(samples.map(s=>s.bt),mapTempY,colors.bt);
     drawSeries(samples.map(s=>s.et),mapTempY,colors.et);
-    drawSeries(series.map(v=>Number.isFinite(v)&&v>=0?v:null),mapRorY,colors.ror);
+    drawSeries(series.map(v=>Number.isFinite(v)&&v>0?v:null),mapRorY,colors.ror);
     for(const [time,label,color] of [[yellow,'Y',tone('gold')],[fc,'FC',tone('accent')]]){
       if(time===null)continue;
       const x=mapX(time);
@@ -575,6 +575,9 @@ function updateBatch(samples){
   showBatch();
 }
 function begin(auto,second=0){
+  clearTimeout(curveTimer);curveTimer=null;
+  // Reset the canvas bitmap and drawing state even if layout temporarily prevents drawing.
+  chart.width=chart.width;
   closeProbe();liveHistory.reset();freshBatch();mode='live';machine=auto;
   yellowSample=fcSample=null;yellow=fc=null;partial=second>0;interrupted=false;
   if(auto)liveHistory.first=0;
@@ -742,8 +745,11 @@ function onTemperature(t) {
   valid++; updated=Date.now();
   if(t.bt!==-1)lastBT=updated;
   for(const key of ['power','drum','fan'])$(key).textContent=t[key];
+  const previousSamples=liveHistory.samples;
   acceptSample(t);
-  curveFresh=Number.isFinite(t.bt)&&t.bt!==-1;scheduleCurve();
+  curveFresh=Number.isFinite(t.bt)&&t.bt!==-1;
+  if(previousSamples!==liveHistory.samples)renderCurve();
+  else scheduleCurve();
   $('bt').textContent=t.bt===-1?'--':String(t.bt);
   $('et').textContent=t.et===-1?'--':String(t.et);
   status('','success');
